@@ -213,7 +213,7 @@ function mmCancel(){
 
 // ================== ДРАГ ЧЕРЕЗ КОМНАТУ ==================
 function enterDrag(ref,role,html){
- const m=dragMatch={ref,role,other:role==='a'?'b':'a',foe:null,started:false,sent:false};
+ const m=dragMatch={ref,role,other:role==='a'?'b':'a',foe:null,started:false,sent:false,foeS:null};
  ref.child('p/'+role).onDisconnect().update({gone:true});
  modal(html);
  $('modal').querySelector('[data-a=close]').addEventListener('click',()=>leaveDrag(m));
@@ -247,22 +247,16 @@ async function startDragRace(m){
 
  R.mp=m;
  R.name=clean(m.foe.n);
- R.foeName=R.name;
-
  const fc=car(m.foe.car)||car('v1');
  $('foe').innerHTML='<b>'+R.name+'</b>'+vSVG(fc,{paint:m.foe.paint||fc.col},true);
  $('foe').className='lane'+(fc.moto?' moto':'');
  $('rName').textContent='vs '+R.name;
 
- m.sync=setInterval(()=>{
-  if(!R||R.mp!==m){clearInterval(m.sync);return}
-  m.ref.child('p/'+m.role+'/s').set({d:+R.me.d.toFixed(1),v:+R.me.v.toFixed(1),g:R.me.g,t:+R.t.toFixed(2)});
- },SYNC_RATE);
-
+ // Слушаем позицию соперника
  m.ref.child('p/'+m.other+'/s').on('value',s=>{
   const v=s.val();
   if(!v||!R||R.mp!==m)return;
-  R.foe.d=v.d;R.foe.v=v.v;R.foe.g=v.g;R.t=Math.max(R.t,v.t);
+  m.foeS=v;
  });
 }
 
@@ -283,19 +277,51 @@ function endDragRace(win){
 function leaveDrag(m){
  ['p/'+m.other,'startAt','winner','p/'+m.other+'/s'].forEach(c=>m.ref.child(c).off());
  m.ref.child('p/'+m.role).onDisconnect().cancel();
- if(m.sync)clearInterval(m.sync);
  setTimeout(()=>m.ref.remove(),15000);
  if(dragMatch===m)dragMatch=null;
 }
 
-// ================== ПЕРЕХВАТ endRace ДЛЯ ДРАГА ==================
+// ================== ПЕРЕХВАТ frame ДЛЯ ДРАГА ==================
+const soloFrame=frame;
+frame=function(dt){
+ if(!R||!R.mp)return soloFrame(dt);
+
+ const{me,foe}=R;
+ R.t+=dt;
+ step(me,dt);
+
+ const s=R.mp.foeS;
+ if(s){
+  foe.d=s.d;foe.v=s.v;foe.g=s.g||foe.g;
+ }else{
+  // Ждём данные соперника — не двигаем бота
+  foe.v=0;
+ }
+
+ drawRace();
+
+ if(me.d>=DIST||foe.d>=DIST){
+  const x=me.d>=DIST?(DIST-(me.d-me.v*dt))/Math.max(1,me.v):2;
+  const y=foe.d>=DIST?(DIST-(foe.d-foe.v*dt))/Math.max(1,foe.v):2;
+  endRace(x<=y);
+  return;
+ }
+
+ const t=performance.now();
+ if(t-(R.mp.sent||0)>SYNC_RATE){
+  R.mp.sent=t;
+  R.mp.ref.child('p/'+R.mp.role+'/s').set({
+   d:+me.d.toFixed(1),v:+me.v.toFixed(1),g:me.g,t:+R.t.toFixed(2)
+  });
+ }
+};
+
+// ================== ПЕРЕХВАТ endRace ==================
 const soloEndRace=endRace;
 endRace=function(win){
  const p=R;
  if(!p||!p.mp)return soloEndRace(win);
  const m=p.mp;
- if(m.sync)clearInterval(m.sync);
- m.ref.child('p/'+m.other+'/s').off();
  leaveDrag(m);
  p.mp=null;
  soloEndRace(win);
