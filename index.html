@@ -902,6 +902,264 @@ setInterval(tick,1000);
  document.body.innerHTML='<div style="color:#fff;background:#000;padding:20px;font-size:13px">ОШИБКА: '+m+'<br>'+s+':'+l+':'+c+'</div>';
 };
 render();
+ // ================== РАСШИРЕНИЕ: БОССЫ + АДМИНКА + ДРАГ-МП ==================
+(function(){
+const DB_URL='https://woho-drive-default-rtdb.europe-west1.firebasedatabase.app/';
+const SYNC_RATE=100;
+const ADMIN_IDS=[1304104739];
+
+let db=window.__nq_db||null;
+let offset=window.__nq_offset||0;
+let dragMatch=null,onlineRef=null,cloudReady=false,banned=false;
+
+function connect(){
+ if(db)return true;
+ if(!window.firebase){return false}
+ if(!firebase.apps.length)firebase.initializeApp({databaseURL:DB_URL});
+ db=firebase.database();
+ window.__nq_db=db;
+ db.ref('.info/serverTimeOffset').on('value',s=>{offset=s.val()||0;window.__nq_offset=offset});
+ return true;
+}
+const now=()=>Date.now()+offset;
+const clean=s=>String(s||'Игрок').replace(/[<>&"']/g,'').slice(0,12);
+const myId=()=>String(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user?tg.initDataUnsafe.user.id:'guest_'+Math.random().toString(36).slice(2,8));
+const myName=()=>clean(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.first_name);
+const myData=()=>({n:myName(),car:S.cur,paint:skin(S.cur).paint});
+const hide=()=>{const m=$('modal');if(m)m.style.display='none'};
+
+// ================== 40 БОССОВ (100 → 1900 Л.С.) ==================
+const EXTRA_BOSSES=[
+ ['Дворовый Король','v1',100,145,600],['Ржавый Дэн','m412',110,150,800],['Шестёрка','v6',125,158,1000],
+ ['Семёрка','v7',140,165,1300],['УАЗ-Танк','uaz',155,170,1600],['Восьмёрка','v8',170,175,2000],
+ ['Нива-Зверь','niva',185,180,2400],['Волга-Гроза','volga',200,185,2800],['Четырка','v14',215,190,3200],
+ ['Десятка','v10',230,195,3600],['Приора-Спорт','pr',245,200,4000],['Гранта-Боец','granta',260,205,4500],
+ ['Веста-Ракета','vesta',275,210,5000],['Нексия-Тень','nexia',290,215,5600],['Солярис-Вихрь','solaris',305,220,6200],
+ ['Рио-Молния','rio',320,225,6800],['AE86-Дрифтер','ae86',335,230,7500],['E30-Классик','e30',350,235,8200],
+ ['Камри-Турбо','camry',365,240,9000],['Гольф-GTI','golf',380,245,9800],['W124-Легенда','w124',400,250,10600],
+ ['Сильвия-Змей','s15',420,255,11500],['Сивик-Тайфун','civic',440,260,12400],['RX7-Самурай','rx7',460,265,13300],
+ ['Марк-2-Дрифт','mark2',480,270,14200],['Эво-Ураган','evo',500,275,15100],['WRX-Шторм','wrx',520,280,16000],
+ ['Супра-Демон','sup',540,285,17000],['R34-Бог','r34',560,290,18000],['Мустанг','mustang',600,295,19000],
+ ['Хеллкэт-Ад','hellcat',650,300,21000],['M5-Бизнес','m5',700,305,23000],['G63-Кувалда','g63',750,310,25000],
+ ['GT-R-Монстр','gtr',800,315,27000],['911-Турбо','p911',900,320,30000],['R8-Пилот','r8',1000,325,34000],
+ ['Уракан-Огонь','huracan',1100,330,38000],['Макларен-Космос','mclaren',1250,340,45000],
+ ['SF90-Феникс','sf90',1500,350,60000],['Хозяин Ночи','chiron',1900,420,100000]
+];
+try{if(typeof BOSSES!=='undefined'){BOSSES.length=0;EXTRA_BOSSES.forEach(b=>BOSSES.push(b))}}catch(e){}
+try{if(typeof S!=='undefined'&&!localStorage.getItem('nq_boss_reset_v3')){S.boss=0;save();localStorage.setItem('nq_boss_reset_v3','1')}}catch(e){}
+
+// ================== ОНЛАЙН + ОБЛАКО ==================
+function startOnline(){
+ if(!connect())return;
+ const uid=myId(),ref=db.ref('online/'+uid);
+ ref.set({n:myName(),ts:now(),cash:Math.round(S.cash),cups:S.cups});
+ ref.onDisconnect().remove();
+ onlineRef=ref;
+ setInterval(()=>{if(onlineRef&&!banned)onlineRef.update({cash:Math.round(S.cash),cups:S.cups,ts:now()})},5000);
+}
+function stopOnline(){if(onlineRef){onlineRef.onDisconnect().cancel();onlineRef.remove();onlineRef=null}}
+
+// Перехват localStorage.setItem для облачного сохранения (без правки save())
+const origSet=Storage.prototype.setItem;
+Storage.prototype.setItem=function(k,v){
+ origSet.call(this,k,v);
+ if(k==='nq_save'&&db&&cloudReady&&!banned){
+  const uid=myId();
+  if(uid&&!uid.startsWith('guest_'))db.ref('users/'+uid+'/save').set(v);
+ }
+};
+function loadCloud(){
+ if(!connect())return;
+ const uid=myId();if(!uid||uid.startsWith('guest_'))return;
+ db.ref('users/'+uid+'/save').once('value').then(s=>{
+  const v=s.val();
+  if(v){try{Object.assign(S,JSON.parse(v));origSet.call(localStorage,'nq_save',v);cloudReady=true;render();toast('☁️ Прогресс загружен')}catch(e){cloudReady=true}}
+  else cloudReady=true;
+ }).catch(()=>{cloudReady=true});
+}
+
+// ================== БАН ==================
+function checkBan(){
+ if(!connect())return;
+ const uid=myId();
+ db.ref('banned/'+uid).on('value',s=>{
+  banned=!!s.val();
+  if(banned){
+   document.body.innerHTML='<div style="padding:40px;text-align:center;font-family:system-ui"><h1>⛔ Аккаунт заблокирован</h1><p style="opacity:.7;margin-top:10px">Обратитесь к администратору.</p></div>';
+   stopOnline();
+  }
+ });
+}
+
+// ================== ДРАГ МУЛЬТИПЛЕЕР ==================
+function enterDrag(ref,role,html){
+ const m=dragMatch={ref,role,other:role==='a'?'b':'a',foe:null,started:false,sent:false,foeS:null};
+ ref.child('p/'+role).onDisconnect().update({gone:true});
+ modal(html);
+ $('modal').querySelector('[data-a=close]').addEventListener('click',()=>leaveDrag(m));
+ ref.child('p/'+m.other).on('value',s=>{
+  const v=s.val();
+  if(v&&!v.gone){m.foe=v;if(role==='a'&&!m.sent){m.sent=true;ref.child('startAt').set(now()+3000)}}
+  else if(m.foe){if(R&&R.mp===m)endDragRace(true);else if(!m.started){toast('Соперник вышел');leaveDrag(m);hide()}}
+ });
+ ref.child('startAt').on('value',s=>{if(s.val()&&!m.started){m.started=true;hide();startDragRace(m)}});
+ ref.child('winner').on('value',s=>{const v=s.val();if(!v||!R||R.mp!==m)return;endDragRace(v===role)});
+}
+async function startDragRace(m){
+ if(!m.foe)m.foe=(await m.ref.child('p/'+m.other).get()).val();
+ if(!m.foe)return leaveDrag(m);
+ startRace(false);if(!R)return;
+ R.mp=m;R.name=clean(m.foe.n);
+ const fc=car(m.foe.car)||car('v1');
+ $('foe').innerHTML='<b>'+R.name+'</b>'+vSVG(fc,{paint:m.foe.paint||fc.col},true);
+ $('foe').className='lane'+(fc.moto?' moto':'');$('rName').textContent='vs '+R.name;
+ m.ref.child('p/'+m.other+'/s').on('value',s=>{const v=s.val();if(v&&R&&R.mp===m)m.foeS=v});
+}
+function endDragRace(win){
+ if(!R||!R.mp)return;const m=R.mp,claim=win?m.role:m.other;
+ m.ref.child('winner').transaction(v=>v||claim).then(res=>{
+  const isWin=res.snapshot.val()===m.role;
+  if(R&&R.mp===m)R.foe.d=isWin?0:DIST+1;
+  endRace(isWin);leaveDrag(m);
+ });
+}
+function leaveDrag(m){
+ ['p/'+m.other,'startAt','winner','p/'+m.other+'/s'].forEach(c=>m.ref.child(c).off());
+ m.ref.child('p/'+m.role).onDisconnect().cancel();
+ setTimeout(()=>m.ref.remove(),15000);if(dragMatch===m)dragMatch=null;
+}
+// Перехват frame для драг-мультиплеера (только если основной код ещё не перехвачен)
+if(!window.__dragFramePatched){
+ window.__dragFramePatched=true;
+ const soloFrame=frame;
+ frame=function(dt){
+  if(!R||!R.mp)return soloFrame(dt);
+  const{me,foe}=R;R.t+=dt;step(me,dt);
+  const s=R.mp.foeS;
+  if(s){foe.d=s.d;foe.v=s.v;foe.g=s.g||foe.g}else foe.v=0;
+  drawRace();
+  if(me.d>=DIST||foe.d>=DIST){
+   const x=me.d>=DIST?(DIST-(me.d-me.v*dt))/Math.max(1,me.v):2;
+   const y=foe.d>=DIST?(DIST-(foe.d-foe.v*dt))/Math.max(1,foe.v):2;
+   endRace(x<=y);return;
+  }
+  const t=performance.now();
+  if(t-(R.mp.sent||0)>SYNC_RATE){
+   R.mp.sent=t;R.mp.ref.child('p/'+R.mp.role+'/s').set({d:+me.d.toFixed(1),v:+me.v.toFixed(1),g:me.g,t:+R.t.toFixed(2)});
+  }
+ };
+ const soloEndRace=endRace;
+ endRace=function(win){
+  const p=R;if(!p||!p.mp)return soloEndRace(win);
+  const m=p.mp;leaveDrag(m);p.mp=null;soloEndRace(win);
+ };
+}
+
+// ================== КНОПКА БЫСТРОГО ДРАГА ==================
+function startDragQueue(){
+ if(!connect())return toast('Нет связи');
+ if(S.fuel<1)return toast('Нет топлива');
+ const uid=myId(),qref=db.ref('mm/drag/'+uid);
+ qref.set({id:uid,n:myName(),car:S.cur,paint:skin(S.cur).paint,mode:'drag',ts:now()});
+ qref.onDisconnect().remove();
+ let done=false;
+ modal(`<h2>🔍 Поиск драга…</h2><p class="mut" style="margin:10px 0">Ждём живого соперника…</p><button class="btn" id="mmCancelD" style="width:100%">Отмена</button>`);
+ const cancel=()=>{if(done)return;done=true;listRef.off();clearTimeout(timer);qref.remove();hide()};
+ $('mmCancelD').onclick=cancel;
+ const listRef=db.ref('mm/drag');
+ listRef.on('value',snap=>{
+  if(done)return;
+  const val=snap.val()||{};
+  const foe=Object.values(val).find(p=>p.id!==uid&&now()-p.ts<12000);
+  if(!foe)return;
+  done=true;listRef.off();clearTimeout(timer);
+  const matchId=[uid,foe.id].sort().join('_'),roomRef=db.ref('rooms/drag_'+matchId);
+  const iAmHost=uid<foe.id,role=iAmHost?'a':'b',other=iAmHost?'b':'a';
+  roomRef.transaction(v=>v||{created:now(),mode:'drag',p:{[role]:myData(),[other]:{n:clean(foe.n),car:foe.car,paint:foe.paint}},startAt:now()+3000}).then(res=>{
+   if(!res.committed)return;
+   qref.remove();db.ref('mm/drag/'+foe.id).remove();
+   enterDrag(res.snapshot.ref,role,'<h2>Соперник найден!</h2>');
+  });
+ });
+ const timer=setTimeout(()=>{
+  if(done)return;done=true;listRef.off();qref.remove();hide();
+  startRace(false);
+ },5000);
+}
+
+// ================== АДМИН-МЕНЮ ==================
+const isAdmin=()=>{const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;return u&&ADMIN_IDS.includes(u.id)};
+function adminMenu(){
+ if(!isAdmin())return toast('Нет доступа');
+ modal(`<h2>🛠 Админ-панель</h2>
+  <button class="big" id="admUsers">👥 Активные пользователи</button>
+  <button class="big alt" id="admSelf">+$10 000 себе</button>`);
+ $('admSelf').onclick=()=>{S.cash+=10000;save();render();toast('+$10 000')};
+ $('admUsers').onclick=adminUsers;
+}
+function adminUsers(){
+ if(!connect())return;
+ modal(`<h2>👥 Онлайн</h2><div id="admList" style="max-height:50vh;overflow-y:auto;text-align:left">Загрузка…</div>`);
+ db.ref('online').on('value',snap=>{
+  const list=document.getElementById('admList');if(!list)return;
+  const val=snap.val()||{};
+  const arr=Object.entries(val).map(([id,u])=>({id,...u})).sort((a,b)=>b.ts-a.ts);
+  if(!arr.length){list.innerHTML='<p class="mut">Никого нет онлайн</p>';return}
+  list.innerHTML=arr.map(u=>`<button class="btn" style="width:100%;margin-top:6px;text-align:left" data-a="admPick" data-v="${u.id}">${u.n||'Игрок'} · ID ${u.id.slice(0,8)}… · ${money(u.cash||0)} · 🏆 ${u.cups||0}</button>`).join('');
+ });
+}
+function adminPlayer(id){
+ if(!isAdmin()||!connect())return;
+ modal(`<h2>Игрок ${id.slice(0,8)}…</h2>
+  <input type="text" inputmode="numeric" id="admSum" placeholder="Сумма $" style="margin-top:8px">
+  <button class="btn acc" id="admAdd" style="width:100%;margin-top:8px">➕ Добавить деньги</button>
+  <button class="btn" id="admSub" style="width:100%;margin-top:6px">➖ Забрать деньги</button>
+  <button class="btn red" id="admReset" style="width:100%;margin-top:6px">🗑 Обнулить аккаунт</button>
+  <button class="btn red" id="admBan" style="width:100%;margin-top:6px">⛔ Бан</button>
+  <button class="btn acc" id="admUnban" style="width:100%;margin-top:6px">✅ Разбан</button>`);
+ $('admAdd').onclick=()=>{const s=Math.floor(+$('admSum').value);if(!(s>0))return toast('Сумма');db.ref('users/'+id+'/save').transaction(str=>{if(!str)return str;try{const o=JSON.parse(str);o.cash=(o.cash||0)+s;return JSON.stringify(o)}catch(e){return str}}).then(()=>toast('Начислено +'+money(s)))};
+ $('admSub').onclick=()=>{const s=Math.floor(+$('admSum').value);if(!(s>0))return toast('Сумма');db.ref('users/'+id+'/save').transaction(str=>{if(!str)return str;try{const o=JSON.parse(str);o.cash=Math.max(0,(o.cash||0)-s);return JSON.stringify(o)}catch(e){return str}}).then(()=>toast('Списано -'+money(s)))};
+ $('admReset').onclick=()=>{db.ref('users/'+id+'/save').remove().then(()=>db.ref('admin/reset/'+id).set(now())).then(()=>toast('Обнулён'))};
+ $('admBan').onclick=()=>{db.ref('banned/'+id).set(now()).then(()=>toast('Забанен'))};
+ $('admUnban').onclick=()=>{db.ref('banned/'+id).remove().then(()=>toast('Разбанен'))};
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-a="admPick"]');
+ if(t&&isAdmin())adminPlayer(t.dataset.v);
+});
+
+// ================== СЛУШАТЕЛЬ СБРОСА ==================
+function listenReset(){
+ if(!connect())return;const uid=myId();if(!uid||uid.startsWith('guest_'))return;
+ db.ref('admin/reset/'+uid).on('value',s=>{const v=s.val();if(v){origSet.call(localStorage,'nq_save','');localStorage.removeItem('nq_save');location.reload()}});
+}
+
+// ================== СТАРТ ==================
+setTimeout(()=>{
+ checkBan();
+ startOnline();
+ loadCloud();
+ listenReset();
+ if(isAdmin()&&!document.getElementById('admBtn')){
+  const h=document.querySelector('header');
+  if(h){h.insertAdjacentHTML('beforeend','<button class="chip" id="admBtn">🛠</button>');document.getElementById('admBtn').onclick=adminMenu}
+ }
+},1500);
+
+// ================== КНОПКИ / СЧЁТЧИК БОССОВ ==================
+const oldRender=render;
+render=function(){
+ oldRender();
+ document.querySelectorAll('.tag.red').forEach(el=>{if(/^БОСС \d+\/5$/.test(el.textContent))el.textContent=el.textContent.replace('/5','/'+BOSSES.length)});
+ if(page==='race'&&!car(S.cur).moto&&tab==='drag'){
+  if(!document.getElementById('mmDrag')){
+   $('main').insertAdjacentHTML('beforeend','<button class="big alt" id="mmDrag" style="margin-top:8px">⚡ БЫСТРЫЙ ДРАГ</button>');
+   $('mmDrag').onclick=startDragQueue;
+  }
+ }
+};
+render();
+})();
 </script>
 </body>
 </html>
