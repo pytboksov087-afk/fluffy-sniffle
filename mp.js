@@ -46,20 +46,14 @@ const EXTRA_BOSSES=[
  ['Камри-Турбо','camry',365,240,9000],['Гольф-GTI','golf',380,245,9800],['W124-Легенда','w124',400,250,10600],
  ['Сильвия-Змей','s15',420,255,11500],['Сивик-Тайфун','civic',440,260,12400],['RX7-Самурай','rx7',460,265,13300],
  ['Марк-2-Дрифт','mark2',480,270,14200],['Эво-Ураган','evo',500,275,15100],['WRX-Шторм','wrx',520,280,16000],
- ['Супра-Демон','sup',540,285,17000],['Р34-Бог','r34',560,290,18000],['Мустанг','mustang',600,295,19000],
+ ['Супра-Демон','sup',540,285,17000],['R34-Бог','r34',560,290,18000],['Мустанг','mustang',600,295,19000],
  ['Хеллкэт-Ад','hellcat',650,300,21000],['M5-Бизнес','m5',700,305,23000],['G63-Кувалда','g63',750,310,25000],
  ['GT-R-Монстр','gtr',800,315,27000],['911-Турбо','p911',900,320,30000],['R8-Пилот','r8',1000,325,34000],
  ['Уракан-Огонь','huracan',1100,330,38000],['Макларен-Космос','mclaren',1250,340,45000],
  ['SF90-Феникс','sf90',1500,350,60000],['Хозяин Ночи','chiron',1900,420,100000]
 ];
-try{
- const B=H.BOSSES;
- if(B){B.length=0;EXTRA_BOSSES.forEach(x=>B.push(x));}
-}catch(e){}
-try{
- const S=H.S;
- if(S&&!localStorage.getItem('nq_boss_reset_v3')){S.boss=0;H.save();localStorage.setItem('nq_boss_reset_v3','1');}
-}catch(e){}
+try{const B=H.BOSSES;if(B){B.length=0;EXTRA_BOSSES.forEach(x=>B.push(x));}}catch(e){}
+try{const S=H.S;if(S&&!localStorage.getItem('nq_boss_reset_v3')){S.boss=0;H.save();localStorage.setItem('nq_boss_reset_v3','1');}}catch(e){}
 
 // ---------- ОБЛАКО ----------
 const origSet=Storage.prototype.setItem;
@@ -75,10 +69,8 @@ function loadCloud(){
  const uid=myId();if(!uid||uid.startsWith('guest_'))return;
  db.ref('users/'+uid+'/save').once('value').then(s=>{
   const v=s.val();
-  if(v){
-   try{Object.assign(H.S,JSON.parse(v));origSet.call(localStorage,'nq_save',v);cloudReady=true;H.render();toastMsg('☁️ Прогресс загружен');}
-   catch(e){cloudReady=true}
-  }else cloudReady=true;
+  if(v){try{Object.assign(H.S,JSON.parse(v));origSet.call(localStorage,'nq_save',v);cloudReady=true;H.render();toastMsg('☁️ Прогресс загружен');}catch(e){cloudReady=true}}
+  else cloudReady=true;
  }).catch(()=>{cloudReady=true});
 }
 
@@ -107,10 +99,12 @@ function menu(){
  if(getS().fuel<1)return toastMsg('Нет топлива');
  const modal=H.$('modal');if(!modal)return;
  modal.innerHTML=`<div class="card"><h2>👥 Игра с другом</h2>
-  <button class="big" id="mpNew" style="margin-top:12px">Создать комнату</button>
+  <button class="big" id="mpNew" type="button" style="margin-top:12px">Создать комнату</button>
   <input type="text" inputmode="numeric" maxlength="4" id="mpCode" placeholder="Код комнаты">
-  <button class="btn acc" id="mpJoin" style="width:100%;margin-top:8px">Войти по коду</button></div>`;
+  <button class="btn acc" id="mpJoin" type="button" style="width:100%;margin-top:8px">Войти по коду</button>
+  <div class="row" style="margin-top:14px"><button class="btn" id="mpClose" type="button" style="flex:1">Закрыть</button></div></div>`;
  modal.style.display='flex';
+ H.$('mpClose').onclick=hide;
  H.$('mpNew').onclick=()=>create().catch(()=>toastMsg('Нет связи'));
  H.$('mpJoin').onclick=()=>join().catch(()=>toastMsg('Нет связи'));
 }
@@ -135,9 +129,9 @@ function enter(ref,role,html){
  const m=M={ref,role,other:role==='a'?'b':'a',foe:null,started:false,sent:false};
  ref.child('p/'+role).onDisconnect().update({gone:true});
  const modal=H.$('modal');if(!modal)return;
- modal.innerHTML=`<div class="card">${html}<div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-a="close">Закрыть</button></div></div>`;
+ modal.innerHTML=`<div class="card">${html}<div class="row" style="margin-top:14px"><button class="btn" id="mpClose2" type="button" style="flex:1">Закрыть</button></div></div>`;
  modal.style.display='flex';
- modal.querySelector('[data-a=close]').addEventListener('click',()=>leave(m));
+ H.$('mpClose2').onclick=()=>leave(m);
  ref.child('p/'+m.other).on('value',s=>{
   const v=s.val();
   if(v&&!v.gone){m.foe=v;if(role==='a'&&!m.sent){m.sent=true;ref.child('startAt').set(now()+4000)}}
@@ -197,8 +191,10 @@ function mmMenu(mode){
  const modal=H.$('modal');if(!modal)return;
  modal.innerHTML=`<div class="card"><h2>${mode==='drag'?'🏁 Быстрый драг':'💨 Быстрый дрифт'}</h2>
   <p class="mut" style="margin:8px 0">Ищем живого соперника. Нет — бот.</p>
-  <button class="big" id="mmGo" style="margin-top:12px">🔍 НАЙТИ</button></div>`;
+  <button class="big" id="mmGo" type="button" style="margin-top:12px">🔍 НАЙТИ</button>
+  <div class="row" style="margin-top:14px"><button class="btn" id="mmClose" type="button" style="flex:1">Закрыть</button></div></div>`;
  modal.style.display='flex';
+ H.$('mmClose').onclick=hide;
  H.$('mmGo').onclick=()=>mmStart(mode);
 }
 async function mmStart(mode){
@@ -208,7 +204,7 @@ async function mmStart(mode){
  qref.onDisconnect().remove();
  mm={uid,ref:qref,mode,timer:null};
  const modal=H.$('modal');if(!modal)return;
- modal.innerHTML=`<div class="card"><h2>🔍 Поиск…</h2><p class="mut" style="margin:10px 0">Ждём…</p><button class="btn" id="mmCancel" style="width:100%">Отмена</button></div>`;
+ modal.innerHTML=`<div class="card"><h2>🔍 Поиск…</h2><p class="mut" style="margin:10px 0">Ждём…</p><button class="btn" id="mmCancel" type="button" style="width:100%">Отмена</button></div>`;
  modal.style.display='flex';
  H.$('mmCancel').onclick=()=>mmCancel();
  const listRef=db.ref('mm/'+mode);
@@ -238,9 +234,9 @@ function enterDrag(ref,role,html){
  const m=dragMatch={ref,role,other:role==='a'?'b':'a',foe:null,started:false,sent:false,foeS:null};
  ref.child('p/'+role).onDisconnect().update({gone:true});
  const modal=H.$('modal');if(!modal)return;
- modal.innerHTML=`<div class="card">${html}<div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-a="close">Закрыть</button></div></div>`;
+ modal.innerHTML=`<div class="card">${html}<div class="row" style="margin-top:14px"><button class="btn" id="dragClose" type="button" style="flex:1">Закрыть</button></div></div>`;
  modal.style.display='flex';
- modal.querySelector('[data-a=close]').addEventListener('click',()=>leaveDrag(m));
+ H.$('dragClose').onclick=()=>leaveDrag(m);
  ref.child('p/'+m.other).on('value',s=>{
   const v=s.val();
   if(v&&!v.gone){m.foe=v;if(role==='a'&&!m.sent){m.sent=true;ref.child('startAt').set(now()+3000)}}
@@ -300,58 +296,58 @@ if(H.frame&&H.endRace&&!window.__dragFramePatched){
 
 // ---------- АДМИНКА ----------
 function isAdmin(){const uid=getUserId();return uid&&ADMIN_IDS.map(String).includes(String(uid))}
+
 function adminMenu(){
  if(!isAdmin())return toastMsg('Нет доступа');
  const modal=H.$('modal');if(!modal)return;
  modal.innerHTML=`<div class="card"><h2>🛠 Админ-панель</h2>
-  <button class="big" id="admUsers">👥 Активные пользователи</button>
-  <button class="big alt" id="admSelf">+$10 000 себе</button>
-  <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-a="close">Закрыть</button></div></div>`;
+  <button class="big" id="admUsers" type="button">👥 Активные пользователи</button>
+  <button class="big alt" id="admSelf" type="button">+$10 000 себе</button>
+  <div class="row" style="margin-top:14px"><button class="btn" id="admClose" type="button" style="flex:1">Закрыть</button></div></div>`;
  modal.style.display='flex';
- modal.querySelector('[data-a=close]').addEventListener('click',hide);
+ H.$('admClose').onclick=hide;
  H.$('admSelf').onclick=()=>{H.S.cash+=10000;H.save();H.render();toastMsg('+$10 000')};
- H.$('admUsers').onclick=adminUsers;
+ H.$('admUsers').onclick=()=>{ adminUsers(); };
 }
+
 function adminUsers(){
- if(!connect())return;
+ if(!connect())return toastMsg('Нет Firebase');
  const modal=H.$('modal');if(!modal)return;
- modal.innerHTML=`<div class="card"><h2>👥 Онлайн</h2><div id="admList" style="max-height:50vh;overflow-y:auto;text-align:left">Загрузка…</div><div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-a="close">Закрыть</button></div></div>`;
+ modal.innerHTML=`<div class="card"><h2>👥 Онлайн</h2><div id="admList" style="max-height:50vh;overflow-y:auto;text-align:left">Загрузка…</div><div class="row" style="margin-top:14px"><button class="btn" id="admClose2" type="button" style="flex:1">Закрыть</button></div></div>`;
  modal.style.display='flex';
- modal.querySelector('[data-a=close]').addEventListener('click',hide);
+ H.$('admClose2').onclick=hide;
  db.ref('online').on('value',snap=>{
   const list=H.$('admList');if(!list)return;
   const val=snap.val()||{};
   const arr=Object.entries(val).map(([id,u])=>({id,...u})).sort((a,b)=>b.ts-a.ts);
   if(!arr.length){list.innerHTML='<p class="mut">Никого нет онлайн</p>';return}
-  list.innerHTML=arr.map(u=>`<button class="btn" style="width:100%;margin-top:6px;text-align:left" data-a="admPick" data-v="${u.id}">${u.n||'Игрок'} · ID ${u.id.slice(0,8)}… · ${H.money?H.money(u.cash||0):'$'+(u.cash||0)} · 🏆 ${u.cups||0}</button>`).join('');
+  list.innerHTML=arr.map(u=>`<button class="btn" type="button" style="width:100%;margin-top:6px;text-align:left" data-admpick="${u.id}">${u.n||'Игрок'} · ID ${u.id.slice(0,8)}… · ${H.money?H.money(u.cash||0):'$'+(u.cash||0)} · 🏆 ${u.cups||0}</button>`).join('');
+  list.querySelectorAll('[data-admpick]').forEach(btn=>{
+   btn.onclick=()=>adminPlayer(btn.getAttribute('data-admpick'));
+  });
  });
 }
+
 function adminPlayer(id){
  if(!isAdmin()||!connect())return;
  const modal=H.$('modal');if(!modal)return;
  modal.innerHTML=`<div class="card"><h2>Игрок ${id.slice(0,8)}…</h2>
   <input type="text" inputmode="numeric" id="admSum" placeholder="Сумма $" style="margin-top:8px">
-  <button class="btn acc" id="admAdd" style="width:100%;margin-top:8px">➕ Добавить деньги</button>
-  <button class="btn" id="admSub" style="width:100%;margin-top:6px">➖ Забрать деньги</button>
-  <button class="btn red" id="admReset" style="width:100%;margin-top:6px">🗑 Обнулить аккаунт</button>
-  <button class="btn red" id="admBan" style="width:100%;margin-top:6px">⛔ Бан</button>
-  <button class="btn acc" id="admUnban" style="width:100%;margin-top:6px">✅ Разбан</button>
-  <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-a="close">Закрыть</button></div></div>`;
+  <button class="btn acc" id="admAdd" type="button" style="width:100%;margin-top:8px">➕ Добавить деньги</button>
+  <button class="btn" id="admSub" type="button" style="width:100%;margin-top:6px">➖ Забрать деньги</button>
+  <button class="btn red" id="admReset" type="button" style="width:100%;margin-top:6px">🗑 Обнулить аккаунт</button>
+  <button class="btn red" id="admBan" type="button" style="width:100%;margin-top:6px">⛔ Бан</button>
+  <button class="btn acc" id="admUnban" type="button" style="width:100%;margin-top:6px">✅ Разбан</button>
+  <div class="row" style="margin-top:14px"><button class="btn" id="admClose3" type="button" style="flex:1">Закрыть</button></div></div>`;
  modal.style.display='flex';
- modal.querySelector('[data-a=close]').addEventListener('click',hide);
+ H.$('admClose3').onclick=hide;
  H.$('admAdd').onclick=()=>{const s=Math.floor(+H.$('admSum').value);if(!(s>0))return toastMsg('Сумма');db.ref('users/'+id+'/save').transaction(str=>{if(!str)return str;try{const o=JSON.parse(str);o.cash=(o.cash||0)+s;return JSON.stringify(o)}catch(e){return str}}).then(()=>toastMsg('Начислено +'+(H.money?H.money(s):s)))};
  H.$('admSub').onclick=()=>{const s=Math.floor(+H.$('admSum').value);if(!(s>0))return toastMsg('Сумма');db.ref('users/'+id+'/save').transaction(str=>{if(!str)return str;try{const o=JSON.parse(str);o.cash=Math.max(0,(o.cash||0)-s);return JSON.stringify(o)}catch(e){return str}}).then(()=>toastMsg('Списано -'+(H.money?H.money(s):s)))};
  H.$('admReset').onclick=()=>{db.ref('users/'+id+'/save').remove().then(()=>db.ref('admin/reset/'+id).set(now())).then(()=>toastMsg('Обнулён'))};
  H.$('admBan').onclick=()=>{db.ref('banned/'+id).set(now()).then(()=>toastMsg('Забанен'))};
  H.$('admUnban').onclick=()=>{db.ref('banned/'+id).remove().then(()=>toastMsg('Разбанен'))};
 }
-document.addEventListener('click',e=>{
- const t=e.target.closest('[data-a="admPick"]');
- if(!t)return;
- e.stopPropagation();
- e.preventDefault();
- if(isAdmin())adminPlayer(t.dataset.v);
-},true);
+
 function listenReset(){
  if(!connect())return;const uid=myId();if(!uid||uid.startsWith('guest_'))return;
  db.ref('admin/reset/'+uid).on('value',s=>{const v=s.val();if(v){origSet.call(localStorage,'nq_save','');localStorage.removeItem('nq_save');location.reload()}});
@@ -377,14 +373,14 @@ if(H.render){
   document.querySelectorAll('.tag.red').forEach(el=>{if(/^БОСС \d+\/5$/.test(el.textContent))el.textContent=el.textContent.replace('/5','/'+H.BOSSES.length)});
   if(H.page==='race'&&H.tab==='drift'&&!H.$('mmDrift')){
    const main=H.$('main');if(main){
-    main.insertAdjacentHTML('beforeend','<button class="big alt" id="mmDrift">⚡ БЫСТРЫЙ ДРИФТ</button><button class="big" id="mpBtn">👥 ИГРАТЬ С ДРУГОМ</button>');
+    main.insertAdjacentHTML('beforeend','<button class="big alt" id="mmDrift" type="button">⚡ БЫСТРЫЙ ДРИФТ</button><button class="big" id="mpBtn" type="button">👥 ИГРАТЬ С ДРУГОМ</button>');
     H.$('mmDrift').onclick=()=>mmMenu('drift');
     H.$('mpBtn').onclick=menu;
    }
   }
   if(H.page==='race'&&H.tab==='drag'&&!H.$('mmDrag')){
    const main=H.$('main');if(main){
-    main.insertAdjacentHTML('beforeend','<button class="big alt" id="mmDrag" style="margin-top:8px">⚡ БЫСТРЫЙ ДРАГ</button>');
+    main.insertAdjacentHTML('beforeend','<button class="big alt" id="mmDrag" type="button" style="margin-top:8px">⚡ БЫСТРЫЙ ДРАГ</button>');
     H.$('mmDrag').onclick=()=>mmMenu('drag');
    }
   }
