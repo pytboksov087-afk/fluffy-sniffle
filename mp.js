@@ -311,20 +311,44 @@ function adminMenu(){
 }
 
 function adminUsers(){
- if(!connect())return toastMsg('Нет Firebase');
- const modal=H.$('modal');if(!modal)return;
- modal.innerHTML=`<div class="card"><h2>👥 Онлайн</h2><div id="admList" style="max-height:50vh;overflow-y:auto;text-align:left">Загрузка…</div><div class="row" style="margin-top:14px"><button class="btn" id="admClose2" type="button" style="flex:1">Закрыть</button></div></div>`;
+ if(!window.firebase){
+  return toastMsg('Firebase SDK не загружен');
+ }
+ if(!connect()){
+  return toastMsg('Firebase не подключён');
+ }
+ const modal=H.$('modal');
+ if(!modal){
+  return toastMsg('Окно modal не найдено');
+ }
+ modal.innerHTML='<div class="card"><h2>👥 Онлайн</h2><div id="admList" style="max-height:50vh;overflow-y:auto;text-align:left">Загрузка…</div><div class="row" style="margin-top:14px"><button class="btn" id="admClose2" type="button" style="flex:1">Закрыть</button></div></div>';
  modal.style.display='flex';
  H.$('admClose2').onclick=hide;
+
+ db.ref('online').once('value').then(snap=>{
+  renderOnlineList(snap.val());
+ }).catch(err=>{
+  const list=H.$('admList');
+  if(list) list.innerHTML='<p class="mut">Ошибка чтения: '+err.message+'</p>';
+ });
+
  db.ref('online').on('value',snap=>{
-  const list=H.$('admList');if(!list)return;
-  const val=snap.val()||{};
-  const arr=Object.entries(val).map(([id,u])=>({id,...u})).sort((a,b)=>b.ts-a.ts);
-  if(!arr.length){list.innerHTML='<p class="mut">Никого нет онлайн</p>';return}
-  list.innerHTML=arr.map(u=>`<button class="btn" type="button" style="width:100%;margin-top:6px;text-align:left" data-admpick="${u.id}">${u.n||'Игрок'} · ID ${u.id.slice(0,8)}… · ${H.money?H.money(u.cash||0):'$'+(u.cash||0)} · 🏆 ${u.cups||0}</button>`).join('');
-  list.querySelectorAll('[data-admpick]').forEach(btn=>{
-   btn.onclick=()=>adminPlayer(btn.getAttribute('data-admpick'));
-  });
+  renderOnlineList(snap.val());
+ });
+}
+
+function renderOnlineList(val){
+ const list=H.$('admList');
+ if(!list) return;
+ val=val||{};
+ const arr=Object.entries(val).map(([id,u])=>({id,...u})).sort((a,b)=>(b.ts||0)-(a.ts||0));
+ if(!arr.length){
+  list.innerHTML='<p class="mut">Никого нет онлайн</p>';
+  return;
+ }
+ list.innerHTML=arr.map(u=>`<button class="btn" type="button" style="width:100%;margin-top:6px;text-align:left" data-admpick="${u.id}">${u.n||'Игрок'} · ID ${String(u.id).slice(0,8)}… · ${H.money?H.money(u.cash||0):'$'+(u.cash||0)} · 🏆 ${u.cups||0}</button>`).join('');
+ list.querySelectorAll('[data-admpick]').forEach(btn=>{
+  btn.onclick=()=>adminPlayer(btn.getAttribute('data-admpick'));
  });
 }
 
