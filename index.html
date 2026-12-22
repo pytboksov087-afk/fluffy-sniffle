@@ -899,6 +899,8 @@ function tick(){const now=Date.now(),day=new Date().toDateString();
  const b=$('tripBtn');if(b&&S.trip){const s=Math.ceil((S.trip.end-now)/1000);b.disabled=s>0;b.textContent=s>0?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Забрать'}}
 setInterval(tick,1000);
 render();
+ window.__NQ_HOOK__ = { get S(){return S}, get P(){return P}, set P(v){P=v}, get R(){return R}, set R(v){R=v}, get frame(){return frame}, set frame(v){frame=v}, get endRace(){return endRace}, set endRace(v){endRace=v}, get endPlay(){return endPlay}, set endPlay(v){endPlay=v}, get render(){return render}, set render(v){render=v}, startRace, startDrift, moveBot, toast, modal, $, BOSSES, CARS, TRACK, DIST, save, money, car, skin, vSVG, model3d, wrap, skid, step, drawRace, page, tab, tick, endRace, endPlay, render };
 </script>
+ <script src="mp.js"></script>
 </body>
 </html>
