@@ -1,7 +1,6 @@
 (function(){
 'use strict';
 const CFG={apiKey:'AIzaSyAxo4LWngAAIUqg9yiQdd36hhtQtXMwGOM',databaseURL:'https://woho-drive-default-rtdb.europe-west1.firebasedatabase.app/'};
-const ADMIN_UID='1304104739';
 const ADMIN_TG=1304104739;
 const user=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{};
 
@@ -17,20 +16,22 @@ const soloDrag=vDrag;
 vDrag=()=>soloDrag().replace(/БОСС (\d+)\/5</,'БОСС $1/'+BOSSES.length+'<');
 
 // ===== Подключение =====
-let db=null,auth=null,uid=null,offset=0,banned=false,lastSig='',subs=[];
+let db=null,uid=null,offset=0,banned=false,lastSig='',subs=[];
 const now=()=>Date.now()+offset;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=v=>Number(v)||0;
 const myName=()=>String(user.first_name||user.username||('Игрок '+String(uid||'').slice(0,4))).slice(0,16);
 const me=()=>({n:myName(),car:S.cur,paint:skin(S.cur).paint,uid:uid});
+const isAdmin=()=>Number(user.id)===ADMIN_TG;
 
 try{
  firebase.initializeApp(CFG);
- db=firebase.database();auth=firebase.auth();
+ db=firebase.database();
  db.ref('.info/serverTimeOffset').on('value',s=>offset=s.val()||0);
- auth.onAuthStateChanged(u=>{
+ // Анонимный вход только для того, чтобы получить uid для базы
+ firebase.auth().onAuthStateChanged(u=>{
   subs.forEach(r=>r.off());subs=[];
-  if(!u){uid=null;auth.signInAnonymously().catch(()=>toast('Онлайн недоступен'));return}
+  if(!u){uid=null;firebase.auth().signInAnonymously().catch(()=>toast('Онлайн недоступен'));return}
   uid=u.uid;lastSig='';banned=false;
   listen();publish();
  });
@@ -130,12 +131,10 @@ function find(mode,bot,online){
    if(done){if(!taken)q.transaction(v=>v&&v.room===room?null:v);return}
    if(!res.committed)return toBot();
    if(taken){
-    // Кто-то уже ждёт: входим в его комнату
     ref=db.ref('rooms/'+taken.room);role='b';
     const at=now()+3500;
     return ref.child('p/b').set(me()).then(()=>ref.child('startAt').set(at)).then(()=>begin(at));
    }
-   // Ждём сами
    hosting=true;
    q.onDisconnect().remove();
    ref.child('startAt').on('value',s=>{if(s.val())begin(s.val())});
@@ -279,28 +278,12 @@ endPlay=function(why){
  if(p.prog>=LAPS*TRACK.N){P=null;finished(m,p.t);toast('Финиш! Ждём результат…')}
 };
 
-// ===== Админ-меню =====
-const isAdmin=()=>!!(auth&&auth.currentUser&&auth.currentUser.uid===ADMIN_UID);
-const fail=()=>toast('Отказано: проверьте правила и UID');
+// ===== Админ-меню (только по Telegram ID) =====
+const fail=()=>toast('Отказано: проверьте правила Firebase');
 const gift=(id,data)=>db.ref('gifts/'+id).update(data).then(()=>toast('Отправлено')).catch(fail);
 
-function login(){
- modal(`<h2>🛠 Вход админа</h2>
-  <input type="text" id="aMail" placeholder="Почта" autocapitalize="off" style="margin-top:10px">
-  <input type="text" id="aPass" placeholder="Пароль" autocapitalize="off" style="margin-top:8px;-webkit-text-security:disc">
-  <button class="big" id="aIn" style="margin-top:10px">Войти</button>`);
- $('aIn').onclick=()=>{
-  const mail=$('aMail').value.trim(),pass=$('aPass').value,old=uid;
-  auth.signInWithEmailAndPassword(mail,pass).then(c=>{
-   if(c.user.uid!==ADMIN_UID){auth.signOut();return toast('Это не админ')}
-   toast('Вход выполнен');setTimeout(panel,300);
-   // Убираем из топа прежнюю анонимную запись
-   if(old&&old!==c.user.uid)db.ref('players/'+old).remove().catch(()=>{});
-  }).catch(()=>toast('Неверная почта или пароль'));
- };
-}
-
 function panel(){
+ if(!isAdmin())return toast('Нет доступа');
  const b=(id,text)=>`<button class="btn" id="${id}">${text}</button>`;
  modal(`<h2>🛠 Админ-меню</h2>
   <h3 style="margin-top:12px">Мой аккаунт</h3>
@@ -341,10 +324,10 @@ function list(){
  }).catch(fail);
 }
 
-if(Number(user.id)===ADMIN_TG){
+if(isAdmin()){
  const btn=document.createElement('button');
  btn.className='chip';btn.textContent='🛠';
- btn.onclick=()=>{if(!db)return toast('Нет Firebase');isAdmin()?panel():login()};
+ btn.onclick=()=>{if(!db)return toast('Нет Firebase');panel()};
  document.querySelector('header').appendChild(btn);
 }
 render();
