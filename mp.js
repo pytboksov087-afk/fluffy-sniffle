@@ -28,7 +28,6 @@ try{
  firebase.initializeApp(CFG);
  db=firebase.database();
  db.ref('.info/serverTimeOffset').on('value',s=>offset=s.val()||0);
- // Анонимный вход только для того, чтобы получить uid для базы
  firebase.auth().onAuthStateChanged(u=>{
   subs.forEach(r=>r.off());subs=[];
   if(!u){uid=null;firebase.auth().signInAnonymously().catch(()=>toast('Онлайн недоступен'));return}
@@ -38,12 +37,20 @@ try{
 }catch(e){db=null;toast('Firebase не подключился')}
 
 function sub(path,fn){const r=db.ref(path);r.on('value',fn,()=>{});subs.push(r)}
+
 function listen(){
  const id=uid;
  sub('ban/'+id,s=>{banned=!!s.val()});
  sub('gifts/'+id,s=>{
   const g=s.val();if(!g)return;
   db.ref('gifts/'+id).remove().then(()=>{
+   if(g.resetAll){
+    const fresh={cash:1500,own:{v1:{up:{},paint:'#b5172f'},alpha50:{up:{},paint:'#c8102e'}},cur:'v1',cups:0,wins:0,races:0,boss:0,fuel:12,fuelT:Date.now(),trip:null,day:'',q:{},done:{},hist:[1.38,4.12,1.08,2.04],bet:100,auto:'2,00',autoOn:true,sound:S.sound,bestD:0,bestS:0};
+    Object.keys(fresh).forEach(k=>S[k]=fresh[k]);
+    save();if(!R&&!P)render();
+    toast('🔄 Аккаунт обнулён администратором');
+    return;
+   }
    S.cash+=num(g.cash);
    if(g.fuel)S.fuel=12;
    if(g.resetCups)S.cups=0;
@@ -60,7 +67,7 @@ function listen(){
  });
 }
 
-// ===== Топ реальных игроков =====
+// ===== Топ =====
 function publish(){
  if(!uid||banned)return;
  const d={n:myName(),cups:S.cups,wins:S.wins,bestD:S.bestD,bestS:S.bestS};
@@ -79,7 +86,7 @@ function players(limit){
 }
 function loadTop(){
  const box=$('topBox');if(!box)return;
- if(!uid){box.textContent='Нет связи с сервером. Откройте вкладку ещё раз.';return}
+ if(!uid){box.textContent='Нет связи с сервером.';return}
  publish();
  players(50).then(l=>{
   if(!$('topBox'))return;
@@ -88,7 +95,7 @@ function loadTop(){
 }
 vTop=()=>{setTimeout(loadTop,0);return '<div class="card" id="topBox">Загрузка…</div>'};
 
-// ===== Подбор соперника: ждём 5 секунд, потом бот =====
+// ===== Подбор: бот берёт машину ±30% от твоей мощности =====
 let busy=false;
 function find(mode,bot,online){
  if(busy)return;
@@ -149,7 +156,7 @@ function find(mode,bot,online){
  }).catch(toBot);
 }
 
-// ===== Общая логика заезда вдвоём =====
+// ===== Общая логика =====
 function watch(m,clock,end){
  m.mine=null;m.fin=null;m.over=false;m.sent=0;m.end=end;
  m.ref.child('p/'+m.other).on('value',s=>{if(s.val())m.foe=s.val()});
@@ -190,7 +197,20 @@ function send(m,s){
  m.sent=t;
  m.ref.child('p/'+m.role+'/s').set(s).catch(()=>{});
 }
-const foeCar=(f,fallback)=>car(f.car)||car(fallback);
+
+// Подбор машины бота по мощности ±30% от машины игрока
+const foeCar=(f,fallback)=>{
+ const c=car(f.car);
+ if(c)return c;
+ const myHp=stats().hp;
+ const minHp=myHp*0.7, maxHp=myHp*1.3;
+ let list=CARS.filter(x=>!x.moto && x.hp>=minHp && x.hp<=maxHp);
+ if(!list.length){
+  const sorted=CARS.filter(x=>!x.moto).sort((a,b)=>Math.abs(a.hp-myHp)-Math.abs(b.hp-myHp));
+  list=[sorted[0]];
+ }
+ return list[Math.floor(Math.random()*list.length)];
+};
 const foePaint=f=>/^#[0-9a-f]{6}$/i.test(f.paint)?f.paint:'#2f6bff';
 
 // ===== Драг вдвоём =====
@@ -199,7 +219,7 @@ function onlineDrag(m){
  setTimeout(()=>{
   soloRace(false);
   if(!R){m.over=false;return drop(m)}
-  const f=m.foe,fc=foeCar(f,S.cur);
+  const f=m.foe,fc=foeCar(f);
   R.mp=m;R.name=String(f.n).slice(0,16);
   $('rName').textContent='vs '+R.name+' · онлайн';
   $('foe').innerHTML='<b>'+esc(R.name)+'</b>'+vSVG(fc,{paint:foePaint(f)},true);
@@ -238,7 +258,7 @@ function onlineDrift(m){
  if(!P){m.over=false;return drop(m)}
  const T=TRACK,f=m.foe,side=m.role==='a'?-3:3;
  const pos=k=>({x:T.p[0][0]+T.n[0][0]*k,z:T.p[0][1]+T.n[0][1]*k});
- const fc=foeCar(f,'v1'),id=fc.moto?'v1':fc.id;
+ const fc=foeCar(f),id=fc.moto?'v1':fc.id;
  P.mp=m;P.name=String(f.n).slice(0,16);P.botD=0;P.lastN=0;
  P.count=Math.max(.5,(m.at-now())/1000);
  Object.assign(P,pos(side));Object.assign(P.me,pos(side));
@@ -278,7 +298,7 @@ endPlay=function(why){
  if(p.prog>=LAPS*TRACK.N){P=null;finished(m,p.t);toast('Финиш! Ждём результат…')}
 };
 
-// ===== Админ-меню (только по Telegram ID) =====
+// ===== Админка =====
 const fail=()=>toast('Отказано: проверьте правила Firebase');
 const gift=(id,data)=>db.ref('gifts/'+id).update(data).then(()=>toast('Отправлено')).catch(fail);
 
@@ -309,13 +329,13 @@ function list(){
   const bans=s.val()||{},box=$('aList');if(!box)return;
   Object.keys(bans).forEach(id=>{if(!l.some(p=>p.id===id))l.push({id:id,n:'Забанен '+id.slice(0,6)})});
   box.innerHTML=l.map((p,i)=>`<div style="padding:8px 0;border-top:1px solid #27304a"><b>${esc(p.n)}</b> <span class="mut">🏆 ${num(p.cups)}</span>
-   <div class="row wrap"><button class="btn" data-i="${i}" data-do="cash">+$10 000</button><button class="btn" data-i="${i}" data-do="fuel">⛽</button><button class="btn" data-i="${i}" data-do="cups">+100 🏆</button><button class="btn" data-i="${i}" data-do="reset">Обнулить 🏆</button><button class="btn red" data-i="${i}" data-do="ban">${bans[p.id]?'Разбанить':'Бан'}</button></div></div>`).join('')||'Никого нет';
+   <div class="row wrap"><button class="btn" data-i="${i}" data-do="cash">+$10 000</button><button class="btn" data-i="${i}" data-do="fuel">⛽</button><button class="btn" data-i="${i}" data-do="cups">+100 🏆</button><button class="btn" data-i="${i}" data-do="reset">Обнулить аккаунт</button><button class="btn red" data-i="${i}" data-do="ban">${bans[p.id]?'Разбанить':'Бан'}</button></div></div>`).join('')||'Никого нет';
   box.querySelectorAll('[data-do]').forEach(el=>el.onclick=()=>{
    const id=l[el.dataset.i].id,a=el.dataset.do;
    if(a==='cash')gift(id,{cash:firebase.database.ServerValue.increment(10000)});
    if(a==='fuel')gift(id,{fuel:true});
    if(a==='cups')gift(id,{cups:firebase.database.ServerValue.increment(100)});
-   if(a==='reset')gift(id,{resetCups:true});
+   if(a==='reset')gift(id,{resetAll:true});
    if(a==='ban'){
     const job=bans[id]?db.ref('ban/'+id).remove():db.ref('ban/'+id).set(true).then(()=>db.ref('players/'+id).remove());
     job.then(()=>{toast('Готово');list()}).catch(fail);
