@@ -285,8 +285,8 @@ const TRIPS=[['📦 Доставка по району',1,120],['🌉 Ночно
 const QUESTS=[['win','Выиграй 3 драга',3,400],['perf','8 идеальных переключений',8,300],['drift','Набери 2000 очков в дрифт-гонке',2000,500],['stunt','Набери 1500 очков станта',1500,500],['chase','Забери ставку от ×2 в погоне',1,250]];
 
 // ===== Сохранение =====
-const fresh={cash:1500,own:{v1:{up:{},paint:'#b5172f'},alpha50:{up:{},paint:'#c8102e'}},cur:'v1',cups:0,wins:0,races:0,boss:0,fuel:12,fuelT:Date.now(),trip:null,day:'',q:{},done:{},hist:[1.38,4.12,1.08,2.04],bet:100,auto:'2,00',autoOn:true,sound:true,bestD:0,bestS:0};
-let S;try{S=Object.assign({},fresh,JSON.parse(localStorage.getItem('nq_save')||'{}'))}catch(e){S=fresh}
+const save=()=>{try{localStorage.setItem('nq_save',JSON.stringify(S))}catch(e){}};
+window.__NQ_PUSH_SAVE__=null;
 Object.keys(S.own).forEach(k=>{if(!car(k))delete S.own[k]});
 ['v1','alpha50'].forEach(k=>{if(!S.own[k])S.own[k]={up:{},paint:car(k).col}});
 if(!S.own[S.cur])S.cur='v1';
