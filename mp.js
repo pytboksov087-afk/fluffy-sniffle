@@ -4,7 +4,6 @@ const CFG={apiKey:'AIzaSyAxo4LWngAAIUqg9yiQdd36hhtQtXMwGOM',databaseURL:'https:/
 const ADMIN_TG=1304104739;
 const user=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{};
 
-// ===== 40 боссов =====
 const NAMES=['Ржавый Дэн','Шнурок','Батя','Валера Жига','Серый','Кирпич','Таксист Гоги','Студент','Дядя Миша','Лёха Турбо','Марго','Физрук','Цыган','Барон','Клаксон','Шумахер с района','Ведьма','Молот','Самурай','Японец','Крот','Фантом','Гроза МКАДа','Кобра','Доктор','Немец','Профессор','Валькирия','Танкист','Итальянец','Шторм','Банкир','Пуля','Химера','Монарх','Призрак','Император','Легенда','Тень','Хозяин ночи'];
 const pool=CARS.filter(c=>!c.moto);
 BOSSES.splice(0,BOSSES.length,...NAMES.map((n,i)=>{
@@ -15,7 +14,6 @@ BOSSES.splice(0,BOSSES.length,...NAMES.map((n,i)=>{
 const soloDrag=vDrag;
 vDrag=()=>soloDrag().replace(/БОСС (\d+)\/5</,'БОСС $1/'+BOSSES.length+'<');
 
-// ===== Подключение =====
 let db=null,uid=null,offset=0,banned=false,lastSig='',subs=[],banBanner=null;
 const now=()=>Date.now()+offset;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -39,7 +37,6 @@ try{
 
 function sub(path,fn){const r=db.ref(path);r.on('value',fn,()=>{});subs.push(r)}
 
-// ===== Красивый экран бана =====
 function showBanScreen(){
  document.body.innerHTML=`
   <style>
@@ -56,18 +53,11 @@ function showBanScreen(){
   </div>`;
 }
 
-// ===== Баннер при бане во время игры =====
 function showBanBanner(){
  if(banBanner)return;
  banBanner=document.createElement('div');
  banBanner.id='banBanner';
- banBanner.style.cssText=`
-  position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:9998;
-  display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;
-  background:linear-gradient(135deg,#ff2e52,#b8002e);color:#fff;font-weight:800;font-size:14px;
-  box-shadow:0 10px 30px rgba(255,46,82,.45);border:1px solid #ff8a9a;
-  animation:banSlide .3s ease-out;
- `;
+ banBanner.style.cssText=`position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:9998;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#ff2e52,#b8002e);color:#fff;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(255,46,82,.45);border:1px solid #ff8a9a;animation:banSlide .3s ease-out;`;
  banBanner.innerHTML=`<span style="font-size:22px">⛔</span><div>Вы забанены администратором</div>`;
  const st=document.createElement('style');
  st.textContent='@keyframes banSlide{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}';
@@ -83,11 +73,8 @@ function listen(){
   if(banned){
    if(document.body.dataset.banScreen==='1')return;
    document.body.dataset.banScreen='1';
-   if(document.getElementById('app')&&document.getElementById('main')){
-    showBanBanner();
-   }else{
-    showBanScreen();
-   }
+   if(document.getElementById('app')&&document.getElementById('main'))showBanBanner();
+   else showBanScreen();
   }
  });
  sub('gifts/'+id,s=>{
@@ -100,30 +87,21 @@ function listen(){
     toast('🔄 Аккаунт обнулён администратором');
     return;
    }
-   S.cash+=num(g.cash);
-   if(g.fuel)S.fuel=12;
-   if(g.resetCups)S.cups=0;
-   S.cups+=num(g.cups);
-   save();if(!R&&!P)render();
-   toast('🎁 Изменения от администратора');
+   S.cash+=num(g.cash);if(g.fuel)S.fuel=12;if(g.resetCups)S.cups=0;S.cups+=num(g.cups);
+   save();if(!R&&!P)render();toast('🎁 Изменения от администратора');
   }).catch(()=>{});
  });
  sub('announce',s=>{
-  const a=s.val();
-  if(!a||!a.text||a.t===S.seenAnnounce)return;
+  const a=s.val();if(!a||!a.text||a.t===S.seenAnnounce)return;
   S.seenAnnounce=a.t;save();
   setTimeout(()=>toast('📢 '+String(a.text).slice(0,120)),2500);
  });
 }
 
-// ===== Топ =====
 function publish(){
  if(!uid||banned)return;
- const key=playerKey();
- const d={n:myName(),cups:S.cups,wins:S.wins,bestD:S.bestD,bestS:S.bestS};
- const sig=JSON.stringify(d);
- if(sig===lastSig)return;
- lastSig=sig;
+ const key=playerKey(),d={n:myName(),cups:S.cups,wins:S.wins,bestD:S.bestD,bestS:S.bestS};
+ const sig=JSON.stringify(d);if(sig===lastSig)return;lastSig=sig;
  db.ref('players/'+key).set(d).catch(()=>{lastSig=''});
  if(uid&&playerKey()!==uid)db.ref('players/'+uid).remove().catch(()=>{});
 }
@@ -131,8 +109,7 @@ setInterval(publish,5000);
 
 function players(limit){
  return db.ref('players').orderByChild('cups').limitToLast(limit).get().then(s=>{
-  const l=[];s.forEach(c=>{l.push(Object.assign({},c.val(),{id:c.key}))});
-  return l.reverse();
+  const l=[];s.forEach(c=>l.push(Object.assign({},c.val(),{id:c.key})));return l.reverse();
  });
 }
 function loadTop(){
@@ -141,75 +118,40 @@ function loadTop(){
  publish();
  players(50).then(l=>{
   if(!$('topBox'))return;
-  const seen=new Set();
-  const uniq=l.filter(p=>{const k=String(p.n||'').toLowerCase().trim();if(seen.has(k))return false;seen.add(k);return true});
+  const seen=new Set(),uniq=l.filter(p=>{const k=String(p.n||'').toLowerCase().trim();if(seen.has(k))return false;seen.add(k);return true});
   $('topBox').innerHTML=(uniq.map((p,i)=>`<div class="row" style="padding:10px 6px;${p.id===playerKey()?'color:#e4ff1a':''}"><b>${i+1}. ${esc(p.n)}</b><b>🏆 ${num(p.cups)}</b></div><div class="mut" style="padding:0 6px">побед ${num(p.wins)} · дрифт ${num(p.bestD)} · стант ${num(p.bestS)}</div>`).join(''))||'Пока никого нет';
  }).catch(()=>{if($('topBox'))$('topBox').textContent='Не удалось загрузить топ'});
 }
 vTop=()=>{setTimeout(loadTop,0);return '<div class="card" id="topBox">Загрузка…</div>'};
 
-// ===== Подбор =====
 let busy=false;
 function find(mode,bot,online){
- if(busy)return;
- if(!db||!uid||banned)return bot();
+ if(busy)return;if(!db||!uid||banned)return bot();
  busy=true;
  const q=db.ref('queue/'+mode),room=db.ref('rooms').push().key;
  let ref=db.ref('rooms/'+room),role='a',done=false,hosting=false,timers=[],left=5;
  modal('<h2>🔎 Ищем соперника…</h2><p id="mpSec" style="font-size:40px;margin-top:10px">5</p>');
  const close=$('modal').querySelector('[data-a=close]');close.textContent='Отмена';
- const stop=()=>{
-  done=true;busy=false;
-  timers.forEach(clearTimeout);clearInterval(tick5);
-  ref.child('startAt').off();
-  if(hosting){q.onDisconnect().cancel();q.transaction(v=>v&&v.room===room?null:v).catch(()=>{})}
- };
+ const stop=()=>{done=true;busy=false;timers.forEach(clearTimeout);clearInterval(tick5);ref.child('startAt').off();if(hosting){q.onDisconnect().cancel();q.transaction(v=>v&&v.room===room?null:v).catch(()=>{})}};
  const abandon=()=>ref.child('p/'+role).update({gone:true}).catch(()=>{});
  const toBot=()=>{if(done)return;stop();abandon();$('modal').style.display='none';bot()};
  close.addEventListener('click',()=>{if(done)return;stop();abandon()});
  const tick5=setInterval(()=>{if(left>0)left--;if($('mpSec'))$('mpSec').textContent=left},1000);
- const begin=at=>{
-  if(done)return;stop();
-  const other=role==='a'?'b':'a';
-  ref.child('p/'+other).get().then(s=>{
-   const foe=s.val();
-   $('modal').style.display='none';
-   if(!foe||foe.gone||!foe.car){abandon();return bot()}
-   ref.child('p/'+role).onDisconnect().update({gone:true});
-   online({ref,role,other,foe,at});
-  }).catch(()=>{$('modal').style.display='none';bot()});
- };
+ const begin=at=>{if(done)return;stop();const other=role==='a'?'b':'a';ref.child('p/'+other).get().then(s=>{const foe=s.val();$('modal').style.display='none';if(!foe||foe.gone||!foe.car){abandon();return bot()}ref.child('p/'+role).onDisconnect().update({gone:true});online({ref,role,other,foe,at})}).catch(()=>{$('modal').style.display='none';bot()})};
  timers.push(setTimeout(toBot,9000));
-
  ref.child('p/a').set(me()).then(()=>{
   if(done)return;
   let taken=null;
-  return q.transaction(v=>{
-   if(v&&v.uid!==uid&&now()-v.t<8000){taken=v;return null}
-   taken=null;return{uid:uid,room:room,t:now()};
-  }).then(res=>{
+  return q.transaction(v=>{if(v&&v.uid!==uid&&now()-v.t<8000){taken=v;return null}taken=null;return{uid:uid,room:room,t:now()}}).then(res=>{
    if(done){if(!taken)q.transaction(v=>v&&v.room===room?null:v);return}
    if(!res.committed)return toBot();
-   if(taken){
-    ref=db.ref('rooms/'+taken.room);role='b';
-    const at=now()+3500;
-    return ref.child('p/b').set(me()).then(()=>ref.child('startAt').set(at)).then(()=>begin(at));
-   }
-   hosting=true;
-   q.onDisconnect().remove();
-   ref.child('startAt').on('value',s=>{if(s.val())begin(s.val())});
-   timers.push(setTimeout(()=>{
-    let mine=false;
-    q.transaction(v=>{mine=!!(v&&v.room===room);return mine?null:v}).then(()=>{
-     if(done)return;
-     if(mine)toBot();else timers.push(setTimeout(toBot,2500));
-    }).catch(toBot);
-   },5000));
+   if(taken){ref=db.ref('rooms/'+taken.room);role='b';const at=now()+3500;return ref.child('p/b').set(me()).then(()=>ref.child('startAt').set(at)).then(()=>begin(at))}
+   hosting=true;q.onDisconnect().remove();ref.child('startAt').on('value',s=>{if(s.val())begin(s.val())});
+   timers.push(setTimeout(()=>{let mine=false;q.transaction(v=>{mine=!!(v&&v.room===room);return mine?null:v}).then(()=>{if(done)return;if(mine)toBot();else timers.push(setTimeout(toBot,2500))}).catch(toBot)},5000));
   });
  }).catch(toBot);
 }
 
-// ===== Общая логика =====
 function watch(m,clock,end){
  m.mine=null;m.fin=null;m.over=false;m.sent=0;m.end=end;
  m.ref.child('p/'+m.other).on('value',s=>{if(s.val())m.foe=s.val()});
@@ -220,71 +162,24 @@ function watch(m,clock,end){
    if(m.fin!==null)decide(m,m.mine<m.fin||(m.mine===m.fin&&m.role==='a'),'Финиш');
    else if(gone||(m.foe.s&&m.foe.s.t>m.mine)||Date.now()-m.doneAt>8000)decide(m,true,'Вы финишировали первым');
   }else{
-   const t=clock();
-   if(t===null)return;
+   const t=clock();if(t===null)return;
    if(m.fin!==null&&t>=m.fin)decide(m,false,'Соперник финишировал первым');
    else if(gone)decide(m,true,'Соперник вышел');
   }
  },200);
 }
 function finished(m,t){m.mine=+t.toFixed(3);m.doneAt=Date.now();m.ref.child('fin/'+m.role).set(m.mine).catch(()=>{})}
-function drop(m){
- if(m.over)return;
- m.over=true;clearInterval(m.timer);
- m.ref.child('p/'+m.role).update({gone:true}).catch(()=>{});
- clean(m);
-}
-function clean(m){
- m.ref.child('p/'+m.other).off();m.ref.child('fin/'+m.other).off();
- m.ref.child('p/'+m.role).onDisconnect().cancel();
- setTimeout(()=>m.ref.remove().catch(()=>{}),30000);
-}
-function decide(m,win,why){
- if(m.over)return;
- m.over=true;clearInterval(m.timer);clean(m);
- m.end(win,why);
-}
-function send(m,s){
- const t=performance.now();
- if(t-m.sent<100)return;
- m.sent=t;
- m.ref.child('p/'+m.role+'/s').set(s).catch(()=>{});
-}
+function drop(m){if(m.over)return;m.over=true;clearInterval(m.timer);m.ref.child('p/'+m.role).update({gone:true}).catch(()=>{});clean(m)}
+function clean(m){m.ref.child('p/'+m.other).off();m.ref.child('fin/'+m.other).off();m.ref.child('p/'+m.role).onDisconnect().cancel();setTimeout(()=>m.ref.remove().catch(()=>{}),30000)}
+function decide(m,win,why){if(m.over)return;m.over=true;clearInterval(m.timer);clean(m);m.end(win,why)}
+function send(m,s){const t=performance.now();if(t-m.sent<100)return;m.sent=t;m.ref.child('p/'+m.role+'/s').set(s).catch(()=>{})}
 
-const foeCar=(f,fallback)=>{
- const c=car(f.car);
- if(c)return c;
- const myHp=stats().hp;
- const minHp=myHp*0.7, maxHp=myHp*1.3;
- let list=CARS.filter(x=>!x.moto && x.hp>=minHp && x.hp<=maxHp);
- if(!list.length){
-  const sorted=CARS.filter(x=>!x.moto).sort((a,b)=>Math.abs(a.hp-myHp)-Math.abs(b.hp-myHp));
-  list=[sorted[0]];
- }
- return list[Math.floor(Math.random()*list.length)];
-};
+const foeCar=(f,fallback)=>{const c=car(f.car);if(c)return c;const myHp=stats().hp,minHp=myHp*0.7,maxHp=myHp*1.3;let list=CARS.filter(x=>!x.moto&&x.hp>=minHp&&x.hp<=maxHp);if(!list.length){const sorted=CARS.filter(x=>!x.moto).sort((a,b)=>Math.abs(a.hp-myHp)-Math.abs(b.hp-myHp));list=[sorted[0]]}return list[Math.floor(Math.random()*list.length)]};
 const foePaint=f=>/^#[0-9a-f]{6}$/i.test(f.paint)?f.paint:'#2f6bff';
 
-// ===== Драг вдвоём =====
 const soloRace=startRace;
-function onlineDrag(m){
- setTimeout(()=>{
-  soloRace(false);
-  if(!R){m.over=false;return drop(m)}
-  const f=m.foe,fc=foeCar(f);
-  R.mp=m;R.name=String(f.n).slice(0,16);
-  $('rName').textContent='vs '+R.name+' · онлайн';
-  $('foe').innerHTML='<b>'+esc(R.name)+'</b>'+vSVG(fc,{paint:foePaint(f)},true);
-  $('foe').className='lane'+(fc.moto?' moto':'');
-  watch(m,()=>R&&R.mp===m?R.t:null,win=>{if(R&&R.mp===m)endRace(win)});
- },Math.max(0,m.at-2000-now()));
-}
-startRace=function(boss){
- if(boss)return soloRace(true);
- tick();
- if(S.fuel<1)return toast('Нет топлива: +1 каждую минуту');
- find(car(S.cur).moto?'drag_moto':'drag_car',()=>soloRace(false),onlineDrag);
-};
+function onlineDrag(m){setTimeout(()=>{soloRace(false);if(!R){m.over=false;return drop(m)}const f=m.foe,fc=foeCar(f);R.mp=m;R.name=String(f.n).slice(0,16);$('rName').textContent='vs '+R.name+' · онлайн';$('foe').innerHTML='<b>'+esc(R.name)+'</b>'+vSVG(fc,{paint:foePaint(f)},true);$('foe').className='lane'+(fc.moto?' moto':'');watch(m,()=>R&&R.mp===m?R.t:null,win=>{if(R&&R.mp===m)endRace(win)})},Math.max(0,m.at-2000-now()))}
+startRace=function(boss){if(boss)return soloRace(true);tick();if(S.fuel<1)return toast('Нет топлива: +1 каждую минуту');find(car(S.cur).moto?'drag_moto':'drag_car',()=>soloRace(false),onlineDrag)};
 const soloFrame=frame;
 frame=function(dt){
  if(!R.mp)return soloFrame(dt);
@@ -294,72 +189,48 @@ frame=function(dt){
  R.peak=Math.max(R.peak,my.v*3.6);
  if((engT+=dt)>.09){engT=0;beep(40+my.rpm*18,.1,.025)}
  send(m,{d:+my.d.toFixed(1),v:+my.v.toFixed(1),t:+R.t.toFixed(2)});
- if(my.d>=DIST){
-  R.t-=dt*(1-(DIST-before)/(my.d-before));
-  R.state='wait';finished(m,R.t);toast('Финиш! Ждём результат…');
- }
+ if(my.d>=DIST){R.t-=dt*(1-(DIST-before)/(my.d-before));R.state='wait';finished(m,R.t);toast('Финиш! Ждём результат…')}
  drawRace();
 };
 const soloQuit=ACT.quit;
 ACT.quit=()=>{if(R&&R.mp)drop(R.mp);soloQuit()};
 
-// ===== Дрифт вдвоём =====
 const soloDrift=startDrift;
 function onlineDrift(m){
- soloDrift(true);
- if(!P){m.over=false;return drop(m)}
- const T=TRACK,f=m.foe,side=m.role==='a'?-3:3;
- const pos=k=>({x:T.p[0][0]+T.n[0][0]*k,z:T.p[0][1]+T.n[0][1]*k});
+ soloDrift(true);if(!P){m.over=false;return drop(m)}
+ const T=TRACK,f=m.foe,side=m.role==='a'?-3:3,pos=k=>({x:T.p[0][0]+T.n[0][0]*k,z:T.p[0][1]+T.n[0][1]*k});
  const fc=foeCar(f),id=fc.moto?'v1':fc.id;
- P.mp=m;P.name=String(f.n).slice(0,16);P.botD=0;P.lastN=0;
- P.count=Math.max(.5,(m.at-now())/1000);
+ P.mp=m;P.name=String(f.n).slice(0,16);P.botD=0;P.lastN=0;P.count=Math.max(.5,(m.at-now())/1000);
  Object.assign(P,pos(side));Object.assign(P.me,pos(side));
  P.foe=Object.assign({m:model3d(id),paint:foePaint(f),spin:0,brake:false,h:T.h[0]},pos(-side));
  const run=P;
- watch(m,()=>P===run?run.t:null,(win,why)=>{
-  P=run;run.decided=true;run.win=win;endPlay(why);
- });
+ watch(m,()=>P===run?run.t:null,(win,why)=>{P=run;run.decided=true;run.win=win;endPlay(why)});
 }
 startDrift=function(race){
  if(!race)return soloDrift(false);
  if(car(S.cur).moto)return toast('Дрифт только для машин');
- tick();
- if(S.fuel<1)return toast('Нет топлива: +1 каждую минуту');
+ tick();if(S.fuel<1)return toast('Нет топлива: +1 каждую минуту');
  find('drift',()=>soloDrift(true),onlineDrift);
 };
 const soloBot=moveBot;
 moveBot=function(p,dt){
  if(!p.mp)return soloBot(p,dt);
  const m=p.mp,s=m.foe.s,f=p.foe;
- if(s&&s.x!==undefined){
-  const k=Math.min(1,10*dt);
-  f.x+=(s.x-f.x)*k;f.z+=(s.z-f.z)*k;f.h+=wrap(s.h-f.h)*k;
-  f.spin-=s.v*dt*3;
-  p.botD=Math.min(s.d,LAPS*TRACK.len);
-  p.botPrev=s.k?skid(p,f,p.botPrev):null;
- }
- send(m,{x:+p.x.toFixed(2),z:+p.z.toFixed(2),h:+p.h.toFixed(3),v:+p.v.toFixed(1),
-  d:+(p.prog/TRACK.N*TRACK.len).toFixed(1),k:p.drifting?1:0,t:+p.t.toFixed(2)});
+ if(s&&s.x!==undefined){const k=Math.min(1,10*dt);f.x+=(s.x-f.x)*k;f.z+=(s.z-f.z)*k;f.h+=wrap(s.h-f.h)*k;f.spin-=s.v*dt*3;p.botD=Math.min(s.d,LAPS*TRACK.len);p.botPrev=s.k?skid(p,f,p.botPrev):null}
+ send(m,{x:+p.x.toFixed(2),z:+p.z.toFixed(2),h:+p.h.toFixed(3),v:+p.v.toFixed(1),d:+(p.prog/TRACK.N*TRACK.len).toFixed(1),k:p.drifting?1:0,t:+p.t.toFixed(2)});
 };
 const soloEnd=endPlay;
 endPlay=function(why){
- const p=P;
- if(!p||!p.mp||p.decided)return soloEnd(why);
- const m=p.mp;
- if(p.quit){drop(m);return soloEnd(why)}
+ const p=P;if(!p||!p.mp||p.decided)return soloEnd(why);
+ const m=p.mp;if(p.quit){drop(m);return soloEnd(why)}
  if(p.prog>=LAPS*TRACK.N){P=null;finished(m,p.t);toast('Финиш! Ждём результат…')}
 };
 
-// ===== Ежедневная награда =====
 function dailyReward(){
  const today=new Date().toISOString().slice(0,10);
  if(S.lastDaily===today){toast('Сегодня награда уже получена');return}
- const streak=(S.dailyStreak||0)+1;
- const reward=500+streak*200;
- S.cash+=reward;
- S.dailyStreak=streak;
- S.lastDaily=today;
- save();render();
+ const streak=(S.dailyStreak||0)+1,reward=500+streak*200;
+ S.cash+=reward;S.dailyStreak=streak;S.lastDaily=today;save();render();
  toast('🎁 Ежедневная награда: +'+money(reward)+' (серия '+streak+')');
 }
 if(!S.lastDaily||S.lastDaily!==new Date().toISOString().slice(0,10)){
@@ -367,21 +238,17 @@ if(!S.lastDaily||S.lastDaily!==new Date().toISOString().slice(0,10)){
   if(!S.lastDaily)return;
   const main=$('main');if(!main)return;
   const btn=document.createElement('button');
-  btn.className='big alt';
-  btn.style.marginTop='8px';
+  btn.className='big alt';btn.style.marginTop='8px';
   btn.textContent='🎁 Ежедневная награда: +'+money(500+((S.dailyStreak||0)+1)*200);
   btn.onclick=()=>{btn.remove();dailyReward()};
   main.insertAdjacentElement('afterbegin',btn);
  },1000);
 }
 
-// ===== Продажа машин =====
 function sellValue(id){
- const c=car(id),o=S.own[id];
- if(!c||!o)return 0;
- let sum=0;
- PARTS.forEach(p=>{const n=(o.up&&o.up[p[0]])||0;for(let i=0;i<n;i++)sum+=Math.round(p[3]*(i+1)*(1+tier(c)*.6));});
- return Math.round(c.price*0.6 + sum*0.5);
+ const c=car(id),o=S.own[id];if(!c||!o)return 0;
+ let sum=0;PARTS.forEach(p=>{const n=(o.up&&o.up[p[0]])||0;for(let i=0;i<n;i++)sum+=Math.round(p[3]*(i+1)*(1+tier(c)*.6))});
+ return Math.round(c.price*0.6+sum*0.5);
 }
 function sellCar(id){
  if(!S.own[id])return toast('Машины нет');
@@ -400,10 +267,7 @@ render=function(){
    const id=btn.dataset.v;
    if(id&&S.own[id]&&id!==S.cur&&id!=='v1'&&id!=='alpha50'&&!card.querySelector(`[data-sell="${id}"]`)){
     const sb=document.createElement('button');
-    sb.className='btn red';
-    sb.textContent='Продать '+money(sellValue(id));
-    sb.dataset.sell=id;
-    sb.style.marginLeft='6px';
+    sb.className='btn red';sb.textContent='Продать '+money(sellValue(id));sb.dataset.sell=id;sb.style.marginLeft='6px';
     sb.onclick=()=>sellCar(id);
     btn.parentElement.appendChild(sb);
    }
@@ -411,7 +275,6 @@ render=function(){
  });
 };
 
-// ===== Погоня: сняты лимиты ставки и множителя =====
 startChase=function(){
  const bet=Math.floor(+$('bet').value),auto=parseFloat($('auto').value.replace(',','.'));
  if(!(bet>=10))return toast('Ставка от $10');
@@ -419,14 +282,9 @@ startChase=function(){
  S.autoOn=$('autoOn').checked;if(S.autoOn&&!(auto>=1.01))return toast('Автовывод — от 1,01');
  S.bet=bet;S.auto=$('auto').value;S.cash-=bet;save();$('hCash').textContent=money(S.cash);
  ch={bet,m:1,t:Date.now(),crash:Math.max(1,.96/(1-Math.random())),auto:S.autoOn?auto:0,paid:0,over:false};
- const iv=setInterval(()=>{
-  const m=Math.exp((Date.now()-ch.t)/1000*.14);
-  if(ch.auto&&!ch.paid&&ch.auto<=ch.crash&&m>=ch.auto)cashOut(ch.auto);
-  if(m>=ch.crash){ch.m=ch.crash;ch.over=true;clearInterval(iv);S.hist=[ch.crash,...S.hist].slice(0,5);save();beep(140,.5)}else ch.m=m;
-  drawChase()},60);
+ const iv=setInterval(()=>{const m=Math.exp((Date.now()-ch.t)/1000*.14);if(ch.auto&&!ch.paid&&ch.auto<=ch.crash&&m>=ch.auto)cashOut(ch.auto);if(m>=ch.crash){ch.m=ch.crash;ch.over=true;clearInterval(iv);S.hist=[ch.crash,...S.hist].slice(0,5);save();beep(140,.5)}else ch.m=m;drawChase()},60);
 };
 
-// ===== Админка =====
 const fail=()=>toast('Отказано: проверьте правила Firebase');
 const gift=(id,data)=>db.ref('gifts/'+id).update(data).then(()=>toast('Отправлено')).catch(fail);
 
@@ -455,8 +313,7 @@ function panel(){
 function list(){
  Promise.all([players(100),db.ref('ban').get()]).then(([l,s])=>{
   const bans=s.val()||{},box=$('aList');if(!box)return;
-  const seen=new Set();
-  const uniq=l.filter(p=>{const k=String(p.n||'').toLowerCase().trim();if(seen.has(k))return false;seen.add(k);return true});
+  const seen=new Set(),uniq=l.filter(p=>{const k=String(p.n||'').toLowerCase().trim();if(seen.has(k))return false;seen.add(k);return true});
   Object.keys(bans).forEach(id=>{if(!uniq.some(p=>p.id===id))uniq.push({id:id,n:'Забанен '+id.slice(0,6),cups:0})});
   box.innerHTML=uniq.map((p,i)=>`<div style="padding:8px 0;border-top:1px solid #27304a"><b>${esc(p.n)}</b> <span class="mut">🏆 ${num(p.cups)}</span>
    <div class="row wrap"><button class="btn" data-i="${i}" data-do="cash">+$10 000</button><button class="btn" data-i="${i}" data-do="fuel">⛽</button><button class="btn" data-i="${i}" data-do="cups">+100 🏆</button><button class="btn" data-i="${i}" data-do="reset">Обнулить аккаунт</button><button class="btn red" data-i="${i}" data-do="ban">${bans[p.id]?'Разбанить':'Бан'}</button></div></div>`).join('')||'Никого нет';
@@ -466,19 +323,52 @@ function list(){
    if(a==='fuel')gift(id,{fuel:true});
    if(a==='cups')gift(id,{cups:firebase.database.ServerValue.increment(100)});
    if(a==='reset')gift(id,{resetAll:true});
-   if(a==='ban'){
-    const job=bans[id]?db.ref('ban/'+id).remove():db.ref('ban/'+id).set(true).then(()=>db.ref('players/'+id).remove());
-    job.then(()=>{toast('Готово');list()}).catch(fail);
-   }
+   if(a==='ban'){const job=bans[id]?db.ref('ban/'+id).remove():db.ref('ban/'+id).set(true).then(()=>db.ref('players/'+id).remove());job.then(()=>{toast('Готово');list()}).catch(fail)}
   });
  }).catch(fail);
 }
 
-if(isAdmin()){
- const btn=document.createElement('button');
- btn.className='chip';btn.textContent='🛠';
- btn.onclick=()=>{if(!db)return toast('Нет Firebase');panel()};
- document.querySelector('header').appendChild(btn);
+function roomsMenu(){
+ modal(`<h2>👥 Комнаты</h2>
+  <p class="mut" style="margin:8px 0">Создайте комнату или войдите по коду.</p>
+  <button class="big" id="roomNew" type="button">Создать комнату</button>
+  <input type="text" inputmode="numeric" maxlength="4" id="roomCode" placeholder="Код комнаты" style="margin-top:8px">
+  <button class="btn acc" id="roomJoin" type="button" style="width:100%;margin-top:8px">Войти по коду</button>
+  <div class="row" style="margin-top:14px"><button class="btn" id="roomClose" type="button" style="flex:1">Закрыть</button></div>`);
+ $('roomClose').onclick=hide;
+ $('roomNew').onclick=createRoom;
+ $('roomJoin').onclick=joinRoom;
 }
-render();
-})();
+async function createRoom(){
+ if(!db)return toast('Нет Firebase');
+ const code=String(1000+Math.floor(Math.random()*9000)),ref=db.ref('rooms/'+code);
+ const res=await ref.transaction(v=>(v&&now()-v.created<3600000)?undefined:{created:now(),mode:'room',host:playerKey(),p:{a:{n:myName(),car:S.cur,paint:skin(S.cur).paint,uid:user.id||''}}});
+ if(!res.committed)return toast('Код занят, попробуйте ещё раз');
+ enterRoom(res.snapshot.ref,'a',code);
+}
+async function joinRoom(){
+ const code=String($('roomCode').value||'').trim();
+ if(!/^\d{4}$/.test(code))return toast('Введите 4 цифры');
+ if(!db)return toast('Нет Firebase');
+ const ref=db.ref('rooms/'+code),host=(await ref.child('p/a').get()).val();
+ if(!host||host.gone)return toast('Комната не найдена');
+ const res=await ref.child('p/b').transaction(v=>v?undefined:{n:myName(),car:S.cur,paint:skin(S.cur).paint,uid:user.id||''});
+ if(!res.committed)return toast('Комната занята');
+ enterRoom(ref,'b',code);
+}
+function enterRoom(ref,role,code){
+ modal(`<h2>Комната ${code}</h2><p class="mut" id="roomStat">Ждём соперника…</p>
+  <div class="row" style="margin-top:14px"><button class="btn" id="roomLeave" type="button" style="flex:1">Выйти</button></div>`);
+ $('roomLeave').onclick=()=>{ref.child('p/'+role).update({gone:true}).catch(()=>{});ref.remove().catch(()=>{});hide()};
+ const other=role==='a'?'b':'a';
+ ref.child('p/'+other).on('value',s=>{
+  const v=s.val();
+  if(v&&!v.gone){$('roomStat').textContent='Соперник: '+esc(v.n||'Игрок')+' — старт через 3 сек';ref.child('startAt').set(now()+3000)}
+ });
+ ref.child('startAt').on('value',s=>{
+  if(s.val()&&!ref.__started){ref.__started=true;hide();startDrift(true)}
+ });
+}
+function friendsMenu(){
+ if(!db)return toast('Нет Firebase');
+ modal(`<h2>🤝 Друзья</
