@@ -404,7 +404,12 @@ regul|Regulmoto Athlete 300|mo|27|135|3600|#2b2f38
 vespa|Vespa GTS 300|mo|24|130|4200|#7fb7a4
 ktm|KTM 300 EXC|mo|55|150|9000|#ff6600
 wr|Yamaha WR450F|mo|60|160|10000|#1233a8
-husq|Husqvarna FE 450|mo|63|165|11000|#eef0f5`;
+husq|Husqvarna FE 450|mo|63|165|11000|#eef0f5
+mt07|Yamaha MT-07|mo|73|190|14500|#252a33
+panigale|Ducati Panigale V4|mo|215|300|48000|#d71920
+s1000rr|BMW S 1000 RR|mo|210|303|52000|#e9edf5
+e63|Mercedes-AMG E63 S|hy|612|300|165000|#20242b
+banana|Бананомобиль|hy|20000|520|25000000|#f4d21f`;
 const CARS=V_DATA.trim().split('\n').map(l=>{const a=l.split('|');return{id:a[0],n:a[1],g:a[2],hp:+a[3],v:+a[4],price:+a[5],col:a[6],moto:a[2]==='mo'}});
 const car=id=>CARS.find(c=>c.id===id);
 
@@ -452,6 +457,8 @@ huracan:[446,95,262,35,.82,2,'0,32 0,86,4 18,96,6 105,103,20 200,117,45 245,116,
 mclaren:[454,95,267,34,.8,1,'0,36 4,88,8 26,96,14 90,98,30 180,118,60 240,120,50 290,108,30 330,82,25 400,68,40 454,42,20 440,24','150,88 185,109 235,115 285,104 316,83 230,78','165,310','e,54,42','l,84','m s95','60,72 180,48 320,56|325,60 440,36'],
 sf90:[471,105,265,35,.82,2,'0,34 0,92,6 16,100,5 100,100,14 190,118,50 240,119,40 285,108,25 330,84,18 420,70,40 471,44,14 456,22','158,96 198,113 240,115 298,97 312,86','160,312','l,60,32','o,84','m s99','20,66 150,76 200,40|310,66 455,42'],
 chiron:[454,90,271,36,.8,1,'0,34 0,92,20 30,104,24 90,106,30 185,120,60 240,121,55 295,106,35 330,86,25 405,74,45 454,46,22 440,26','188,99 212,114 245,115 285,103 308,86 230,85','180,318','l,56,28','l,88','B s106','330,70 440,44']};
+
+SHAPE.e63=SHAPE.m5; SHAPE.banana=SHAPE.chiron;
 
 // ===== Мототехника: у каждой модели свой пластик =====
 // [зад x, перед x, зад R, перед R, диск, грунтозацепы, седло x,y, руль x,y, подножка x,y, мотор, цвет вилки, кузов]
@@ -522,9 +529,10 @@ const TRIPS=[['📦 Доставка по району',1,120],['🌉 Ночно
 const QUESTS=[['win','Выиграй 3 драга',3,400],['perf','8 идеальных переключений',8,300],['drift','Набери 2000 очков в дрифт-гонке',2000,500],['stunt','Набери 1500 очков станта',1500,500],['chase','Забери ставку от ×2 в погоне',1,250]];
 
 // ===== Сохранение =====
-const fresh={cash:1500,own:{v1:{up:{},paint:'#b5172f'},alpha50:{up:{},paint:'#c8102e'}},cur:'v1',cups:0,wins:0,races:0,boss:0,fuel:12,fuelT:Date.now(),trip:null,day:'',q:{},done:{},hist:[1.38,4.12,1.08,2.04],bet:100,auto:'2,00',autoOn:true,sound:true,bestD:0,bestS:0};
+const fresh={cash:1500,rimOwned:[],own:{v1:{up:{},paint:'#b5172f'},alpha50:{up:{},paint:'#c8102e'}},cur:'v1',cups:0,wins:0,races:0,boss:0,fuel:12,fuelT:Date.now(),trip:null,day:'',q:{},done:{},hist:[1.38,4.12,1.08,2.04],bet:100,auto:'2,00',autoOn:true,sound:true,bestD:0,bestS:0};
 let S;try{S=Object.assign({},fresh,JSON.parse(localStorage.getItem('nq_save')||'{}'))}catch(e){S=fresh}
 Object.keys(S.own).forEach(k=>{if(!car(k))delete S.own[k]});
+if(!Array.isArray(S.rimOwned))S.rimOwned=[];
 ['v1','alpha50'].forEach(k=>{if(!S.own[k])S.own[k]={up:{},paint:car(k).col}});
 if(!S.own[S.cur])S.cur='v1';
 const save=()=>{try{localStorage.setItem('nq_save',JSON.stringify(S))}catch(e){}};
@@ -536,8 +544,9 @@ const lvl=(k,id=S.cur)=>(S.own[id]&&S.own[id].up[k])||0;
 const league=()=>LEAGUES.reduce((r,l,i)=>S.cups>=l[1]?i:r,0);
 const tier=c=>c.moto?(c.hp<10?0:c.hp<30?1:2):[100,160,300,500,700].filter(x=>c.hp>=x).length;
 const cls=c=>c.moto?'MOTO':'DCBASX'[tier(c)];
-function stats(id=S.cur){const c=car(id),e=lvl('engine',id),t=lvl('turbo',id);
- return{hp:Math.round(c.hp*(1+.08*e+.07*t)),v:Math.round(c.v*(1+.04*e+.03*t+.02*lvl('gear',id))),tires:lvl('tires',id),gear:lvl('gear',id),nitro:lvl('nitro',id),k:c.moto?4:1}}
+function stats(id=S.cur){const c=car(id),e=lvl('engine',id),t=lvl('turbo',id),o=S.own[id]||{},low=o.lower||0,map=o.map||{};
+ const hp=c.hp*(1+.08*e+.07*t)*(map.hp||1),v=c.v*(1+.04*e+.03*t+.02*lvl('gear',id))*(map.v||1)*(1-low*.012);
+ return{hp:Math.round(hp),v:Math.max(1,Math.round(v)),tires:lvl('tires',id),gear:lvl('gear',id),nitro:lvl('nitro',id),k:c.moto?4:1,lower:low,accel:Math.max(.65,1+low*.035+(map.accel||0))}}
 let toastT;
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),2200)}
 function buzz(t){if(tg&&tg.isVersionAtLeast('6.1'))tg.HapticFeedback.impactOccurred(t||'light')}
@@ -589,7 +598,7 @@ function carSVG(c,o,police){
  body+='Z';
  const G=glass.split('|').map(pts),all=G.flat(),belt=Math.min(...all.map(p=>p[1])),gMax=Math.max(...all.map(p=>p[0])),gMin=Math.min(...all.map(p=>p[0]));
  const top=Math.max(...P.map(p=>p[1]));
- const win=G.map(g=>{const q=g.map(p=>[X(p[0]),Y(p[1]),4]);return `<path d="${rp([...q,q[0]])}Z" fill="url(#gl)" stroke="${has('c')?CH:'#07090d'}" stroke-width="2.6"/>`}).join('');
+ const win=G.map(g=>{const q=g.map(p=>[X(p[0]),Y(p[1]),4]);return `<path d="${rp([...q,q[0]])}Z" fill="${o.tint>=3?'#10151d':o.tint===2?'#202b3c':o.tint===1?'#526174':'url(#gl)'}" fill-opacity="${o.tint?'.94':'1'}" stroke="${has('c')?CH:'#07090d'}" stroke-width="2.6"/>`}).join('');
  const ds=doors.split(',').map(Number);
  const seams=ds.map(x=>`M${X(x)} ${Y(belt-1)}L${X(x)} ${Y(sill+8)}`).join('');
  const handles=ds.slice(0,-1).map(x=>`<path d="M${X(x+14)} ${Y(belt-12)}h13" stroke="${CH}" stroke-width="3.4" stroke-linecap="round"/>`).join('');
@@ -624,14 +633,16 @@ function carSVG(c,o,police){
  const lx=X((gMin+gMax)/2);
  const vt=Math.min(0,Y(Math.max(top,wing+24))-12);
  return `<svg class="veh" viewBox="0 ${vt} 400 ${146-vt}">${shadowSVG(200,131,L*k/2,[[X(rw),R*k*1.1],[X(fw),R*k*1.1]])}
- ${o.neon?`<ellipse cx="200" cy="130" rx="${L*k/2.2}" ry="9" fill="${o.neon}" opacity=".45"/>`:''}
+ ${o.neon?`<ellipse cx="200" cy="130" rx="${L*k/2.2}" ry="9" fill="${o.neon}" opacity=".45"/>`:''}${o.lower>=4?`<path d="M${X(rw+22)} 136l-10 8 8 0-5 8M${X(fw-10)} 136l8 7-7 1 4 7" stroke="#ffb52e" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:''}
  <circle cx="${X(rw)}" cy="${Y(R)}" r="${a*k}" fill="#030304"/><circle cx="${X(fw)}" cy="${Y(R)}" r="${a*k}" fill="#030304"/>
  <path d="${body}" fill="${paint}"/><path d="${body}" fill="url(#sh)" stroke="#000" stroke-opacity=".7" stroke-width="1.2"/>
  ${win}<path d="${seams}" stroke="#000" stroke-opacity=".55" stroke-width="1.3" fill="none"/>${two}${creases}${handles}
  ${P_(`M${X(gMax-18)} ${Y(belt+1)}q3 ${-13*k} 17 ${-9*k}l1 ${11*k}z`,paint,'#000',1)}
- ${bumpers}${HL}${TL}${x}
+ ${bumpers}${o.kit==='lip'?P_(`M${X(0)} ${Y(sill+8)}L${X(34)} ${Y(sill+12)}L${X(70)} ${Y(sill+6)}Z`,'#151820',CH,2):''}${o.kit==='wide'?P_(`M${X(rw-a-12)} ${Y(R+5)}L${X(rw-a-22)} ${Y(R-4)}M${X(fw+a+12)} ${Y(R+5)}L${X(fw+a+22)} ${Y(R-4)}`,'',CH,5):''}${HL}${TL}${x}
  ${police?`<rect x="${lx-18}" y="${Y(top)-8}" width="18" height="8" fill="#f23"/><rect x="${lx}" y="${Y(top)-8}" width="18" height="8" fill="#36f"/>`+P_(`M${X(rw+a)} ${Y(55)}H${X(fw-a)}`,'','#fff',8):''}
- ${arch(rw)}${arch(fw)}${wheel(X(rw),Y(R),R*k,rk,o.rim??rim)}${wheel(X(fw),Y(R),R*k,rk,o.rim??rim)}</svg>`}
+ ${arch(rw)}${arch(fw)}${wheel(X(rw),Y(R),R*k,rk,o.rim??rim)}${wheel(X(fw),Y(R),R*k,rk,o.rim??rim)}${o.motoKit?`<path d="M${bx-12} ${by-18}Q${bx+4} ${by-54} ${bx+34} ${by-48}L${bx+20} ${by-12}Z" fill="#273342" fill-opacity=".72" stroke="${CH}" stroke-width="2"/><path d="M${fx+8} ${fy-4}L${fx+30} ${fy+2}" stroke="#c6ccd6" stroke-width="5"/>`:''}${o.map&&o.map.flames?`<path d="M28 148q-22-12-5-23q-2 14 14 13q-4 9-9 10" fill="#ff7a18"/><path d="M22 149q-9-8-2-15" stroke="#ffe56b" stroke-width="3" fill="none"/>`:''}</svg>`}
+
+BIKE.mt07=BIKE.regul; BIKE.panigale=BIKE.ktm; BIKE.s1000rr=BIKE.wr;
 
 // Мототехника; rider=true рисует пилота, noShadow отключает тень (для станта)
 function motoSVG(c,o,rider,noShadow){
@@ -681,10 +692,14 @@ function vMode(st){const c=car(S.cur);
 function vGarage(){const id=S.cur,c=car(id),s=stats(),o=S.own[id];
  return hero()+`<div class="card"><div class="mut">Мощность ${s.hp} л.с.</div><div class="bar"><i style="width:${Math.min(100,c.moto?s.hp:s.hp/15)}%"></i></div><div class="mut">Макс. скорость ${s.v} км/ч</div><div class="bar"><i style="width:${s.v/4.8}%"></i></div></div>
  <div class="card"><h3>Покраска · $150</h3><div class="row wrap">${PAINT.map(p=>`<button class="sw ${o.paint===p?'on':''}" style="background:${p}" data-a="paint" data-v="${p}" aria-label="Цвет"></button>`).join('')}</div>
- <h3 style="margin-top:12px">Диски · $300</h3><div class="row wrap"><button class="btn ${o.rim===undefined?'acc':''}" data-a="rim" data-v="f">Заводские</button>${RIMS.map((r,i)=>`<button class="btn ${o.rim===i?'acc':''}" data-a="rim" data-v="${i}">${r}</button>`).join('')}</div>
+ <h3 style="margin-top:12px">Диски · $300 за новый комплект</h3><div class="mut">Купленный комплект остаётся в коллекции навсегда.</div><div class="row wrap"><button class="btn ${o.rim===undefined?'acc':''}" data-a="rim" data-v="f">Заводские</button>${RIMS.map((r,i)=>`<button class="btn ${o.rim===i?'acc':''}" data-a="rim" data-v="${i}">${r} ${S.rimOwned.includes(i)?'✓':''}</button>`).join('')}</div>
+ <h3 style="margin-top:12px">Тонировка</h3><div class="row wrap">${[['0','Нет'],['1','Лёгкая'],['2','Тёмная'],['3','Лимузин']].map(x=>`<button class="btn ${(o.tint||0)==+x[0]?'acc':''}" data-a="tint" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+ <h3 style="margin-top:12px">Посадка / занижение</h3><div class="mut">Уровень ${o.lower||0}/5 · влияет на разгон и максимальную скорость</div><div class="row wrap">${[0,1,2,3,4,5].map(n=>`<button class="btn ${(o.lower||0)===n?'acc':''}" data-a="lower" data-v="${n}">${n===0?'Сток':n}</button>`).join('')}</div>
+ <h3 style="margin-top:12px">Обвесы</h3><div class="row wrap"><button class="btn" data-a="kit" data-v="lip">${o.kit==='lip'?'✓ ':'＋ '}Сплиттер · $2 500</button><button class="btn" data-a="kit" data-v="wide">${o.kit==='wide'?'✓ ':'＋ '}Расширение · $5 000</button><button class="btn" data-a="kit" data-v="stock">Вернуть сток</button></div>
  <h3 style="margin-top:12px">Неон · $500</h3><div class="row wrap">${NEON.map(n=>`<button class="sw ${(o.neon||'')===n?'on':''}" style="background:${n||'#222'}" data-a="neon" data-v="${n}" aria-label="Неон"></button>`).join('')}</div>
- ${c.moto?'':`<div class="row wrap"><button class="btn" data-a="wing">${o.wing?'Снять антикрыло':'Антикрыло · $800'}</button></div>`}</div>
+ ${c.moto?`<div class="row wrap"><button class="btn" data-a="motoKit">${o.motoKit?'✓ Мотопластик установлен':'Мотопластик / ветровик · $2 000'}</button></div>`:`<div class="row wrap"><button class="btn" data-a="wing">${o.wing?'Снять антикрыло':'Антикрыло · $800'}</button></div>`}</div>
  <div class="card"><h3>Мой гараж</h3><div class="row wrap">${Object.keys(S.own).map(k=>`<button class="btn ${k===id?'acc':''}" data-a="pick" data-v="${k}">${car(k).n}</button>`).join('')}</div></div>
+ <div class="card"><h3>Топливная карта · $10 000 за попытку</h3><div class="mut">Настройка случайная. Результат откроется только после оплаты. Возможны прирост мощности, хлопки из выхлопа или неудачная настройка.</div><button class="btn acc" data-a="fuelmap">Оплатить попытку · $10 000</button>${o.map?`<div class="mut" style="margin-top:8px">Последний результат: ${o.map.label}</div>`:''}</div>
  <div class="card"><h3>Тюнинг</h3>${PARTS.map(p=>{const n=lvl(p[0]);return `<div class="row" style="margin-top:12px"><div style="flex:1"><b>${p[1]}</b> <span class="mut">${n}/5</span><div class="mut">${p[2]}</div><div class="bar"><i style="width:${n*20}%"></i></div></div><button class="btn" data-a="up" data-v="${p[0]}" ${n>=5?'disabled':''}>${n>=5?'MAX':money(price(p))}</button></div>`}).join('')}</div>
  <div class="card"><h3>Задания дня</h3>${QUESTS.map(q=>`<div class="row" style="margin-top:10px"><div><b>${q[1]}</b><div class="mut">${S.q[q[0]]||0} / ${q[2]} · ${money(q[3])}</div></div><button class="btn acc" data-a="claim" data-v="${q[0]}" ${(S.q[q[0]]||0)<q[2]||S.done[q[0]]?'disabled':''}>${S.done[q[0]]?'✓':'Забрать'}</button></div>`).join('')}</div>`}
 const price=p=>Math.round(p[3]*(lvl(p[0])+1)*(1+tier(car(S.cur))*.6));
@@ -728,6 +743,7 @@ function mkRunner(s){return{s,g:0,v:0,d:0,rpm:1,nitro:s.nitro*10,burn:false,boos
 function step(r,dt){const max=r.s.v/3.6,vg=max*GEARS[r.g];r.rpm=Math.min(9,Math.max(1,r.v/vg*8.6));
  let a=(3+r.s.hp*r.s.k/60)*[1,.85,.72,.6,.5][r.g]*(r.rpm<4?.7:r.rpm<6?.85:r.rpm>8.4?.25:1);
  if(r.g===0)a*=1+.05*r.s.tires;
+ a*=r.s.accel||1;
  if(r.boost>0){a*=1.3;r.boost-=dt}
  if(r.burn){a*=1.7;r.nitro-=35*dt;if(r.nitro<=0){r.nitro=0;r.burn=false}}
  const lim=(r.g<4?vg*1.047:max)*(r.burn?1.15:1);
@@ -1117,7 +1133,12 @@ const ACT={
  pick:v=>{S.cur=v},
  buy:v=>{const c=car(v);if(pay(c.price)){S.own[v]={up:{},paint:c.col};S.cur=v;toast('Добавлено в гараж')}},
  paint:v=>{const o=S.own[S.cur];if(o.paint!==v&&pay(150))o.paint=v},
- rim:v=>{const o=S.own[S.cur];if(v==='f')delete o.rim;else if(o.rim!==+v&&pay(300))o.rim=+v},
+ rim:v=>{const o=S.own[S.cur];if(v==='f')delete o.rim;else{const n=+v;if(o.rim===n)return;if(!S.rimOwned.includes(n)){if(!pay(300))return;S.rimOwned.push(n)}o.rim=n}},
+ tint:v=>{S.own[S.cur].tint=+v},
+ lower:v=>{const n=Math.max(0,Math.min(5,+v)),o=S.own[S.cur],cost=Math.abs(n-(o.lower||0))*1800;if(n!==(o.lower||0)&&pay(cost))o.lower=n},
+ kit:v=>{const o=S.own[S.cur];if(v==='stock'){o.kit='';return}if(o.kit===v){o.kit='';return}if(pay(v==='wide'?5000:2500))o.kit=v},
+ motoKit:()=>{const o=S.own[S.cur];if(o.motoKit)o.motoKit=false;else if(pay(2000))o.motoKit=true},
+ fuelmap:()=>{const o=S.own[S.cur];if(!pay(10000))return;const r=Math.random();if(r<.28)o.map={hp:1.16,v:1.06,accel:.08,label:'Удачная карта: +16% мощности, +6% скорости'};else if(r<.58)o.map={hp:.88,v:.94,accel:-.08,label:'Неудачная карта: мотор работает хуже'};else if(r<.82)o.map={hp:1.04,v:1.02,accel:.02,flames:true,label:'Агрессивная карта: хлопки из выхлопа'};else o.map={hp:1,v:1,accel:0,label:'Нейтральная карта: заметных изменений нет'};toast('Настройка завершена. Результат открыт в гараже')},
  neon:v=>{const o=S.own[S.cur],n=v||'';if((o.neon||'')!==n&&(!n||pay(500)))o.neon=n},
  wing:()=>{const o=S.own[S.cur];if(o.wing)o.wing=false;else if(pay(800))o.wing=true},
  up:v=>{const p=PARTS.find(x=>x[0]===v);if(lvl(v)<5&&pay(price(p))){S.own[S.cur].up[v]=lvl(v)+1;beep(660)}},
@@ -1143,6 +1164,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=26"></script>
+<script src="mp.js?v=27"></script>
 </body>
 </html>
