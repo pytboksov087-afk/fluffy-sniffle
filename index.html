@@ -267,7 +267,7 @@ input[type=text]{background:#090b14;border-color:#45435c}
 #play:has(#smoto) .moon{z-index:1;width:44px;height:44px;box-shadow:0 0 22px #d9c8ff,0 0 70px #a67aff99}
 #play:has(#smoto) #sDash{z-index:4;bottom:17%!important;height:5px;opacity:.95;filter:drop-shadow(0 0 8px #a7c7ff)}
 #play:has(#smoto) #smoto{
- z-index:6;left:13%;width:76%;bottom:13%;filter:drop-shadow(0 18px 12px #000d) drop-shadow(0 0 14px #c46aff44);
+ z-index:6;left:17%;width:66%;bottom:13%;filter:drop-shadow(0 18px 12px #000d) drop-shadow(0 0 14px #c46aff44);
  transform-origin:50% 90%;
 }
 #play:has(#smoto) #smoto .veh{height:100%;max-height:300px;overflow:visible}
@@ -291,7 +291,7 @@ input[type=text]{background:#090b14;border-color:#45435c}
 #play:has(#smoto) #kb{background:linear-gradient(145deg,#ff526b,#9d1834);color:#fff}
 #play:has(#smoto) [style*="height:14px"]{background:#111522!important;border:1px solid #55506c;overflow:hidden}
 @media(max-height:680px){
- #play:has(#smoto) #smoto{bottom:9%;width:68%;left:16%}
+ #play:has(#smoto) #smoto{bottom:9%;width:62%;left:19%}
  #play:has(#smoto) .scene{min-height:210px}
  #race #tach{height:118px}
 }
@@ -1216,7 +1216,7 @@ function startStunt(){const c=car(S.cur);if(!c.moto)return toast('Стант т�
   else if(p.msg<=0)$('sTrick').textContent='';
   $('trick').disabled=!!p.tr||p.cool>0;
   p.road+=(p.brake?120:p.gas?320:220)*dt;
-  const m=$('smoto');m.style.transformOrigin=((p.th>=0?B[0]:B[1])/3)+'% 94%';m.style.transform=`rotate(${-p.th*57.3}deg)`;m.classList.add('spin');
+  const m=$('smoto');m.style.transformOrigin='50% 50%';m.style.transform=`rotate(${-p.th*57.3}deg)`;m.classList.add('spin');
   // Тень остаётся на земле и сжимается к опорному колесу
   const sh=$('sshad');sh.style.transformOrigin=(p.th>=0?'12%':'88%')+' 50%';sh.style.transform=`scaleX(${1-Math.min(.55,Math.abs(p.th)*.4)})`;
   $('sDash').style.backgroundPositionX=-p.road%90+'px';$('sCity').style.backgroundPositionX=-(p.road/6)%53+'px';
@@ -1308,6 +1308,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=37"></script>
+<script src="mp.js?v=38"></script>
 </body>
 </html>
