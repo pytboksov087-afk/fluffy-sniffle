@@ -24,6 +24,9 @@ const myName=()=>String(user.first_name||user.username||('Игрок '+String(ui
 const me=()=>({n:myName(),car:S.cur,paint:skin(S.cur).paint,uid:uid});
 const isAdmin=()=>Number(user.id)===ADMIN_TG;
 
+// Ключ игрока — Telegram ID, если есть; иначе Firebase uid
+const playerKey=()=>String(user.id||uid||'anon');
+
 try{
  firebase.initializeApp(CFG);
  db=firebase.database();
@@ -39,7 +42,7 @@ try{
 function sub(path,fn){const r=db.ref(path);r.on('value',fn,()=>{});subs.push(r)}
 
 function listen(){
- const id=uid;
+ const id=playerKey();
  sub('ban/'+id,s=>{banned=!!s.val()});
  sub('gifts/'+id,s=>{
   const g=s.val();if(!g)return;
@@ -67,14 +70,15 @@ function listen(){
  });
 }
 
-// ===== Топ =====
+// ===== Топ (без дублей, ключ — Telegram ID) =====
 function publish(){
  if(!uid||banned)return;
+ const key=playerKey();
  const d={n:myName(),cups:S.cups,wins:S.wins,bestD:S.bestD,bestS:S.bestS};
  const sig=JSON.stringify(d);
  if(sig===lastSig)return;
  lastSig=sig;
- db.ref('players/'+uid).set(d).catch(()=>{lastSig=''});
+ db.ref('players/'+key).set(d).catch(()=>{lastSig=''});
 }
 setInterval(publish,5000);
 
@@ -90,7 +94,10 @@ function loadTop(){
  publish();
  players(50).then(l=>{
   if(!$('topBox'))return;
-  $('topBox').innerHTML=(l.map((p,i)=>`<div class="row" style="padding:10px 6px;${p.id===uid?'color:#e4ff1a':''}"><b>${i+1}. ${esc(p.n)}</b><b>🏆 ${num(p.cups)}</b></div><div class="mut" style="padding:0 6px">побед ${num(p.wins)} · дрифт ${num(p.bestD)} · стант ${num(p.bestS)}</div>`).join(''))||'Пока никого нет';
+  // убираем возможные дубли по id
+  const seen=new Set();
+  const uniq=l.filter(p=>{if(seen.has(p.id))return false;seen.add(p.id);return true});
+  $('topBox').innerHTML=(uniq.map((p,i)=>`<div class="row" style="padding:10px 6px;${p.id===playerKey()?'color:#e4ff1a':''}"><b>${i+1}. ${esc(p.n)}</b><b>🏆 ${num(p.cups)}</b></div><div class="mut" style="padding:0 6px">побед ${num(p.wins)} · дрифт ${num(p.bestD)} · стант ${num(p.bestS)}</div>`).join(''))||'Пока никого нет';
  }).catch(()=>{if($('topBox'))$('topBox').textContent='Не удалось загрузить топ'});
 }
 vTop=()=>{setTimeout(loadTop,0);return '<div class="card" id="topBox">Загрузка…</div>'};
@@ -327,11 +334,21 @@ function panel(){
 function list(){
  Promise.all([players(100),db.ref('ban').get()]).then(([l,s])=>{
   const bans=s.val()||{},box=$('aList');if(!box)return;
-  Object.keys(bans).forEach(id=>{if(!l.some(p=>p.id===id))l.push({id:id,n:'Забанен '+id.slice(0,6)})});
-  box.innerHTML=l.map((p,i)=>`<div style="padding:8px 0;border-top:1px solid #27304a"><b>${esc(p.n)}</b> <span class="mut">🏆 ${num(p.cups)}</span>
+
+  // убираем дубли по id
+  const seen=new Set();
+  const uniq=l.filter(p=>{if(seen.has(p.id))return false;seen.add(p.id);return true});
+
+  // добавляем забаненных, которых нет в списке
+  Object.keys(bans).forEach(id=>{
+   if(!uniq.some(p=>p.id===id))uniq.push({id:id,n:'Забанен '+id.slice(0,6),cups:0});
+  });
+
+  box.innerHTML=uniq.map((p,i)=>`<div style="padding:8px 0;border-top:1px solid #27304a"><b>${esc(p.n)}</b> <span class="mut">🏆 ${num(p.cups)}</span>
    <div class="row wrap"><button class="btn" data-i="${i}" data-do="cash">+$10 000</button><button class="btn" data-i="${i}" data-do="fuel">⛽</button><button class="btn" data-i="${i}" data-do="cups">+100 🏆</button><button class="btn" data-i="${i}" data-do="reset">Обнулить аккаунт</button><button class="btn red" data-i="${i}" data-do="ban">${bans[p.id]?'Разбанить':'Бан'}</button></div></div>`).join('')||'Никого нет';
+
   box.querySelectorAll('[data-do]').forEach(el=>el.onclick=()=>{
-   const id=l[el.dataset.i].id,a=el.dataset.do;
+   const id=uniq[el.dataset.i].id,a=el.dataset.do;
    if(a==='cash')gift(id,{cash:firebase.database.ServerValue.increment(10000)});
    if(a==='fuel')gift(id,{fuel:true});
    if(a==='cups')gift(id,{cups:firebase.database.ServerValue.increment(100)});
