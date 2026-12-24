@@ -117,11 +117,12 @@ setInterval(publish,5000);
 setInterval(publishPresence,30000);
 
 function players(){
- return db.ref('players').get().then(s=>{
-  const data=s.val()||{};
-  const l=Object.keys(data).map(id=>{
-   const value=data[id],p=value&&typeof value==='object'?value:{};
-   return Object.assign({},p,{id:id,n:p.n||('Игрок '+id)});
+ // Read the complete server snapshot (not a possibly stale local get() cache).
+ return db.ref('players').once('value').then(s=>{
+  const l=[];
+  s.forEach(c=>{
+   const value=c.val(),p=value&&typeof value==='object'?value:{};
+   l.push(Object.assign({},p,{id:c.key,n:p.n||('Игрок '+c.key)}));
   });
   l.sort((a,b)=>num(b.cups)-num(a.cups));
   return l;
@@ -281,50 +282,55 @@ startChase=function(){
  const iv=setInterval(()=>{const m=Math.exp((Date.now()-ch.t)/1000*.14);if(ch.auto&&!ch.paid&&ch.auto<=ch.crash&&m>=ch.auto)cashOut(ch.auto);if(m>=ch.crash){ch.m=ch.crash;ch.over=true;clearInterval(iv);S.hist=[ch.crash,...S.hist].slice(0,5);save();beep(140,.5)}else ch.m=m;drawChase()},60);
 };
 
-// ===== Админка =====
+// ===== Админка: список игроков и профиль =====
 const fail=()=>toast('Отказано: проверьте правила Firebase');
-const gift=(id,data)=>db.ref('gifts/'+id).update(data).then(()=>toast('Отправлено')).catch(fail);
+const gift=(id,data)=>db.ref('gifts/'+id).update(data).then(()=>toast('Деньги отправлены игроку')).catch(fail);
 
 function panel(){
  if(!isAdmin())return toast('Нет доступа');
- const b=(id,text)=>`<button class="btn" id="${id}">${text}</button>`;
- modal(`<h2>🛠 Админ-меню</h2>
-  <h3 style="margin-top:12px">Мой аккаунт</h3>
-  <div class="row wrap">${b('aCash','+$100 000')}${b('aFuel','Полный бак')}${b('aCups','+500 🏆')}${b('aAll','Вся техника')}${b('aMax','Макс. тюнинг')}${b('aBoss','Боссы сначала')}</div>
-  <h3 style="margin-top:12px">Объявление всем</h3>
-  <input type="text" id="aText" maxlength="120" placeholder="Текст">
-  <div class="row wrap">${b('aSend','Отправить')}${b('aQueue','Очистить очередь')}</div>
-  <h3 style="margin-top:12px">Игроки</h3><div id="aList">Загрузка…</div>`);
- const mine=fn=>()=>{fn();save();render();publish();toast('Готово')};
- $('aCash').onclick=mine(()=>{S.cash+=100000});
- $('aFuel').onclick=mine(()=>{S.fuel=12});
- $('aCups').onclick=mine(()=>{S.cups+=500});
- $('aAll').onclick=mine(()=>CARS.forEach(c=>{if(!S.own[c.id])S.own[c.id]={up:{},paint:c.col}}));
- $('aMax').onclick=mine(()=>PARTS.forEach(p=>{S.own[S.cur].up[p[0]]=5}));
- $('aBoss').onclick=mine(()=>{S.boss=0});
- $('aSend').onclick=()=>db.ref('announce').set({text:$('aText').value.trim(),t:now()}).then(()=>toast('Отправлено')).catch(fail);
- $('aQueue').onclick=()=>Promise.all(['drag_car','drag_moto','drift'].map(k=>db.ref('queue/'+k).remove())).then(()=>toast('Очищено')).catch(fail);
- list();
+ adminPlayers();
 }
 
-function list(){
- Promise.all([players(),db.ref('ban').get()]).then(([l,s])=>{
-  const bans=s.val()||{},box=$('aList');if(!box)return;
-  const allPlayers=l.slice();
-  Object.keys(bans).forEach(id=>{if(!allPlayers.some(p=>p.id===id))allPlayers.push({id:id,n:'Забанен '+id.slice(0,6),cups:0})});
-  box.innerHTML=allPlayers.map((p,i)=>`<div style="padding:8px 0;border-top:1px solid #27304a"><b>${esc(p.n)}</b> <span class="mut">ID: ${esc(p.id)} · 🏆 ${num(p.cups)}</span>
-   <div class="row wrap"><button class="btn" data-i="${i}" data-do="cash">+$10 000</button><button class="btn" data-i="${i}" data-do="fuel">⛽</button><button class="btn" data-i="${i}" data-do="cups">+100 🏆</button><button class="btn" data-i="${i}" data-do="reset">Обнулить аккаунт</button><button class="btn red" data-i="${i}" data-do="ban">${bans[p.id]?'Разбанить':'Бан'}</button></div></div>`).join('')||'Никого нет';
-  box.querySelectorAll('[data-do]').forEach(el=>el.onclick=()=>{
-   const id=allPlayers[el.dataset.i].id,a=el.dataset.do;
-   if(a==='cash')gift(id,{cash:firebase.database.ServerValue.increment(10000)});
-   if(a==='fuel')gift(id,{fuel:true});
-   if(a==='cups')gift(id,{cups:firebase.database.ServerValue.increment(100)});
-   if(a==='reset')gift(id,{resetAll:true});
-   if(a==='ban'){const job=bans[id]?db.ref('ban/'+id).remove():db.ref('ban/'+id).set(true).then(()=>db.ref('players/'+id).remove());job.then(()=>{toast('Готово');list()}).catch(fail)}
-  });
- }).catch(fail);
+function adminPlayers(){
+ if(!isAdmin())return toast('Нет доступа');
+ modal(`<h2>👥 Игроки</h2><div id="aList" style="margin-top:12px;text-align:left">Загрузка…</div>`);
+ players().then(l=>{
+  const box=$('aList');if(!box)return;
+  box.innerHTML=l.map((p,i)=>`<button class="btn" data-player="${i}" style="display:block;width:100%;text-align:left;margin:6px 0;padding:13px;white-space:normal">
+   <span style="display:flex;justify-content:space-between;gap:8px"><b>${esc(p.n)}</b><b>🏆 ${num(p.cups)}</b></span>
+   <span class="mut">ID: ${esc(p.id)} · побед ${num(p.wins)}</span>
+  </button>`).join('')||'<div class="mut">Игроков пока нет</div>';
+  box.querySelectorAll('[data-player]').forEach(el=>el.onclick=()=>adminPlayerProfile(l[Number(el.dataset.player)]));
+ }).catch(()=>{const box=$('aList');if(box)box.textContent='Не удалось загрузить игроков'});
 }
 
+function adminPlayerProfile(p){
+ if(!isAdmin()||!p)return toast('Нет доступа');
+ const amounts=[10000,50000,100000,250000,500000,1000000];
+ modal(`<h2>${esc(p.n)}</h2>
+  <div class="card" style="margin-top:12px;text-align:left">
+   <div class="mut">Telegram / Firebase ID</div><b style="overflow-wrap:anywhere">${esc(p.id)}</b>
+   <div class="row" style="margin-top:10px"><span>🏆 Кубки</span><b>${num(p.cups)}</b></div>
+   <div class="row" style="margin-top:6px"><span>Победы</span><b>${num(p.wins)}</b></div>
+   <div class="row" style="margin-top:6px"><span>Лучший дрифт</span><b>${num(p.bestD)}</b></div>
+   <div class="row" style="margin-top:6px"><span>Лучший стант</span><b>${num(p.bestS)}</b></div>
+  </div>
+  <h3 style="margin:12px 0 8px">Выдать деньги</h3>
+  <div class="row wrap" style="justify-content:center">${amounts.map(n=>`<button class="btn" data-money="${n}">+${n.toLocaleString('ru-RU')}</button>`).join('')}</div>
+  <div style="margin-top:12px"><input id="aCustomMoney" type="text" inputmode="numeric" placeholder="Другая сумма"></div>
+  <button class="btn acc" id="aCustomSend" style="width:100%;margin-top:8px">Выдать сумму</button>
+  <button class="btn" id="aBack" style="width:100%;margin-top:12px">← К списку игроков</button>`);
+ const send=amount=>{
+  const n=Math.floor(Number(amount));
+  if(!Number.isSafeInteger(n)||n<1||n>1000000000)return toast('Введите сумму от 1 до 1 000 000 000');
+  gift(p.id,{cash:firebase.database.ServerValue.increment(n)});
+ };
+ document.querySelectorAll('#modal [data-money]').forEach(el=>el.onclick=()=>send(el.dataset.money));
+ $('aCustomSend').onclick=()=>send(String($('aCustomMoney').value||'').replace(/[\\s,]/g,''));
+ $('aBack').onclick=adminPlayers;
+}
+
+// ===== Комнаты и друзья =====
 // ===== Комнаты и друзья =====
 function roomsMenu(){
  modal(`<h2>👥 Комнаты</h2>
