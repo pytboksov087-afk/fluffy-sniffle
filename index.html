@@ -40,6 +40,22 @@ h2{font-size:21px}h3{font-size:15px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .sw{width:32px;height:32px;border-radius:50%;border:3px solid #2b3246;flex:none}
 .sw.on{border-color:#fff}
+.fuel-graph{display:flex;align-items:flex-end;gap:8px;height:112px;padding:12px 8px 4px;background:#101521;border:1px solid #293148;border-radius:12px;margin:10px 0}
+.fuel-col{flex:1;min-width:0;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:5px}
+.fuel-bars{height:82px;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.fuel-bars i,.fuel-bars b{display:block;width:40%;min-height:2px;border-radius:4px 4px 0 0}
+.fuel-bars i{background:#65718d;opacity:.85}
+.fuel-bars b{background:#e4ff1a}
+.fuel-col small{font-size:9px;color:#8a93ad;white-space:nowrap}
+.fuel-legend{display:flex;gap:14px;font-size:10px;color:#aab2c7;margin:5px 0 10px}
+.fuel-legend span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;background:#65718d;margin-right:5px}
+.fuel-legend span+span:before{background:#e4ff1a}
+.fuel-control{display:grid;grid-template-columns:42px 1fr 38px;align-items:center;gap:8px;margin:9px 0}
+.fuel-control label,.fuel-control output{font-size:11px;color:#aab2c7}
+.fuel-control output{text-align:right;font-weight:800;color:#fff}
+.fuel-range{width:100%;accent-color:#e4ff1a;min-width:0;touch-action:pan-y}
+.fuel-summary{display:flex;justify-content:space-between;gap:8px;background:#101521;border-radius:10px;padding:10px;margin:10px 0;font-size:12px}
+.fuel-summary b{color:#e4ff1a}
 input[type=text]{width:100%;min-width:0;background:#090b11;border:1px solid #333b52;border-radius:12px;color:#fff;font:800 17px system-ui;padding:11px;user-select:text;-webkit-user-select:text}
 #toast{position:absolute;left:20px;right:20px;top:64px;z-index:40;background:#151a27;border:1px solid #3a4360;border-radius:30px;padding:12px;text-align:center;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s}
 #toast.show{opacity:1;transform:translateY(8px)}
@@ -721,6 +737,35 @@ function vMode(st){const c=car(S.cur);
   return '<section class="mode-panel select-panel"><div class="mode-eyebrow">ВЫБОР ТЕХНИКИ</div><div class="mode-title">'+(st?'МОТО':'АВТО')+' <em>GARAGE</em></div><p class="mode-copy">'+(st?'Для станта нужен мотоцикл. Выбери технику:':'Для дрифта нужна машина. Выбери автомобиль:')+'</p><div class="vehicle-select">'+list.map(k=>'<button class="vehicle-select-item '+(k===S.cur?'selected':'')+'" data-a="pick" data-v="'+k+'"><span>'+vSVG(car(k),skin(k),false)+'</span><b>'+car(k).n+'</b><small>'+car(k).hp+' л.с.</small></button>').join('')+'</div></section>'+fuelCard()}
  if(st)return hero()+'<section class="mode-panel stunt-panel"><div class="mode-eyebrow"><span class="mode-dot stunt-dot"></span> BIKE CONTROL · TRICK SESSION</div><div class="mode-title">СТАНТ <em>SHOW</em></div><p class="mode-copy">Подними переднее колесо, удержи баланс и выполняй трюки в воздухе. Не теряй контроль — падение обнуляет часть очков.</p><div class="stunt-preview"><div class="stunt-ring">✦</div><div><b>45–75°</b><small>ЗОНА МАКСИМАЛЬНЫХ ОЧКОВ</small></div><div><b>×4</b><small>МНОЖИТЕЛЬ</small></div></div><div class="trick-chips">'+TRICKS.map(t=>'<span>'+t.n+'</span>').join('')+'</div><div class="mode-stats"><div><small>РЕКОРД</small><b>'+S.bestS+'</b></div><div><small>ВРЕМЯ</small><b>40 сек</b></div><div><small>ТРЮКИ</small><b>'+TRICKS.length+'</b></div></div></section>'+fuelCard()+'<button class="big stunt-start" data-a="stunt">🏍 НАЧАТЬ ЗАЕЗД</button>';
  return hero()+'<section class="mode-panel drift-panel"><div class="mode-eyebrow"><span class="mode-dot drift-dot"></span> SLIDE CONTROL · NIGHT TRACK</div><div class="mode-title">ДРИФТ <em>ZONE</em></div><p class="mode-copy">Лови угол, держи траекторию и собирай длинные связки. Чем чище занос — тем выше результат.</p><div class="drift-track"><div class="drift-track-line"></div><div class="drift-smoke"></div><b>DRIFT AREA 09</b><small>WET ASPHALT · NIGHT SESSION</small></div><div class="mode-stats"><div><small>РЕКОРД</small><b>'+S.bestD+'</b></div><div><small>ФОРМАТ</small><b>2 КРУГА</b></div><div><small>УПРАВЛЕНИЕ</small><b>◀ ▶</b></div></div><div class="mode-choice"><div><b>🏁 ГОНКА</b><small>Соперник · приз · топливо</small><button class="big" data-a="driftRace">ВЫБРАТЬ ГОНКУ</button></div><div><b>🛞 СВОБОДНЫЙ ЗАЕЗД</b><small>Площадка · конусы · без таймера</small><button class="big alt" data-a="driftFree">СВОБОДНЫЙ РЕЖИМ</button></div></div></section>'+fuelCard()}
+function fuelIdeal(c){
+ let seed=0;for(let i=0;i<c.id.length;i++)seed=(seed*31+c.id.charCodeAt(i))>>>0;
+ const base=c.moto?[34,57,76,62,39]:c.hp<120?[43,61,73,56,37]:c.hp<500?[35,57,81,68,43]:[28,48,77,85,61];
+ return base.map((v,i)=>{seed=(seed*1664525+1013904223)>>>0;return Math.max(15,Math.min(90,v+((seed>>>24)%17)-8))});
+}
+function fuelTuneCalc(c,draft){
+ const ideal=fuelIdeal(c),weights=[.85,1,1.15,1,.85];
+ let error=0,total=0;
+ for(let i=0;i<5;i++){error+=Math.abs((draft[i]??50)-ideal[i])*weights[i];total+=100*weights[i]}
+ const quality=Math.max(0,1-error/total);
+ const maxBonus=Math.min(.085,.025+Math.max(0,Math.log10(Math.max(1,c.hp)/75))*.022);
+ const gain=maxBonus*Math.pow(quality,2);
+ return{ideal,quality,gain,percent:gain*100};
+}
+function fuelMapCard(){
+ const c=car(S.cur),o=S.own[S.cur],draft=Array.isArray(o.mapDraft)?o.mapDraft:[50,50,50,50,50],t=fuelTuneCalc(c,draft);
+ const baseHp=c.hp*(1+.08*lvl('engine')+.07*lvl('turbo'));
+ const hpGain=Math.round(baseHp*t.gain);
+ const labels=['Низкие','Средние','Рабочие','Высокие','Пик'];
+ return `<div class="card"><h3>Топливная карта · ручной эквалайзер</h3>
+ <div class="mut">У каждой модели своя оптимальная кривая. Настраивай пять диапазонов оборотов: чем ближе жёлтый график к эталону, тем больше прирост. Настройка применяется только после оплаты.</div>
+ <div class="fuel-graph">${t.ideal.map((v,i)=>`<div class="fuel-col"><div class="fuel-bars"><i style="height:${v}%"></i><b id="fuelCur${i}" style="height:${draft[i]}%"></b></div><small>${i+1}</small></div>`).join('')}</div>
+ <div class="fuel-legend"><span>Эталон машины</span><span>Твоя настройка</span></div>
+ ${labels.map((n,i)=>`<div class="fuel-control"><label>${n}</label><input class="fuel-range" type="range" min="0" max="100" step="1" value="${draft[i]}" data-fuel-slider="${i}"><output id="fuelVal${i}">${draft[i]}%</output></div>`).join('')}
+ <div class="fuel-summary"><span>Совпадение: <b id="fuelQuality">${Math.round(t.quality*100)}%</b></span><span>Прирост: <b id="fuelGain">+${t.percent.toFixed(1)}%</b></span></div>
+ <div class="mut">Ожидаемый прирост: примерно +${hpGain} л.с. · предел для этой модели: +${(Math.min(.085,.025+Math.max(0,Math.log10(Math.max(1,c.hp)/75))*.022)*100).toFixed(1)}%. Слабые моторы получают меньший абсолютный прирост.</div>
+ <button class="btn acc" data-a="fuelmap">Оплатить настройку и применить · $10 000</button>
+ ${o.map? `<div class="mut" style="margin-top:9px">Последняя настройка: ${o.map.label||'применена'} · ${o.map.quality!==undefined?Math.round(o.map.quality*100)+'% совпадения':''}</div>`:''}</div>`;
+}
 function vGarage(){const id=S.cur,c=car(id),s=stats(),o=S.own[id];
  return hero()+`<div class="card"><div class="mut">Мощность ${s.hp} л.с.</div><div class="bar"><i style="width:${Math.min(100,c.moto?s.hp:s.hp/15)}%"></i></div><div class="mut">Макс. скорость ${s.v} км/ч</div><div class="bar"><i style="width:${s.v/4.8}%"></i></div></div>
  <div class="card"><h3>Покраска · $150</h3><div class="row wrap">${PAINT.map(p=>`<button class="sw ${o.paint===p?'on':''}" style="background:${p}" data-a="paint" data-v="${p}" aria-label="Цвет"></button>`).join('')}</div>
@@ -731,7 +776,7 @@ function vGarage(){const id=S.cur,c=car(id),s=stats(),o=S.own[id];
  <h3 style="margin-top:12px">Неон · $500</h3><div class="row wrap">${NEON.map(n=>`<button class="sw ${(o.neon||'')===n?'on':''}" style="background:${n||'#222'}" data-a="neon" data-v="${n}" aria-label="Неон"></button>`).join('')}</div>
  ${c.moto?`<div class="row wrap"><button class="btn" data-a="motoKit">${o.motoKit?'✓ Мотопластик установлен':'Мотопластик / ветровик · $2 000'}</button></div>`:`<div class="row wrap"><button class="btn" data-a="wing">${o.wing?'Снять антикрыло':'Антикрыло · $800'}</button></div>`}</div>
  <div class="card"><h3>Мой гараж</h3><div class="row wrap">${Object.keys(S.own).map(k=>`<button class="btn ${k===id?'acc':''}" data-a="pick" data-v="${k}">${car(k).n}</button>`).join('')}</div></div>
- <div class="card"><h3>Топливная карта · $10 000 за попытку</h3><div class="mut">Настройка случайная. Результат откроется только после оплаты. Возможны прирост мощности, хлопки из выхлопа или неудачная настройка.</div><button class="btn acc" data-a="fuelmap">Оплатить попытку · $10 000</button>${o.map?`<div class="mut" style="margin-top:8px">Последний результат: ${o.map.label}</div>`:''}</div>
+ ${fuelMapCard()}
  <div class="card"><h3>Тюнинг</h3>${PARTS.map(p=>{const n=lvl(p[0]);return `<div class="row" style="margin-top:12px"><div style="flex:1"><b>${p[1]}</b> <span class="mut">${n}/5</span><div class="mut">${p[2]}</div><div class="bar"><i style="width:${n*20}%"></i></div></div><button class="btn" data-a="up" data-v="${p[0]}" ${n>=5?'disabled':''}>${n>=5?'MAX':money(price(p))}</button></div>`}).join('')}</div>
  <div class="card"><h3>Задания дня</h3>${QUESTS.map(q=>`<div class="row" style="margin-top:10px"><div><b>${q[1]}</b><div class="mut">${S.q[q[0]]||0} / ${q[2]} · ${money(q[3])}</div></div><button class="btn acc" data-a="claim" data-v="${q[0]}" ${(S.q[q[0]]||0)<q[2]||S.done[q[0]]?'disabled':''}>${S.done[q[0]]?'✓':'Забрать'}</button></div>`).join('')}</div>`}
 const price=p=>Math.round(p[3]*(lvl(p[0])+1)*(1+tier(car(S.cur))*.6));
@@ -1170,7 +1215,7 @@ const ACT={
  lower:v=>{const n=Math.max(0,Math.min(5,+v)),o=S.own[S.cur],cost=Math.abs(n-(o.lower||0))*1800;if(n!==(o.lower||0)&&pay(cost))o.lower=n},
  kit:v=>{const o=S.own[S.cur];if(v==='stock'){o.kit='';return}if(o.kit===v){o.kit='';return}if(pay(v==='wide'?5000:2500))o.kit=v},
  motoKit:()=>{const o=S.own[S.cur];if(o.motoKit)o.motoKit=false;else if(pay(2000))o.motoKit=true},
- fuelmap:()=>{const o=S.own[S.cur];if(!pay(10000))return;const r=Math.random();if(r<.28)o.map={hp:1.16,v:1.06,accel:.08,label:'Удачная карта: +16% мощности, +6% скорости'};else if(r<.58)o.map={hp:.88,v:.94,accel:-.08,label:'Неудачная карта: мотор работает хуже'};else if(r<.82)o.map={hp:1.04,v:1.02,accel:.02,flames:true,label:'Агрессивная карта: хлопки из выхлопа'};else o.map={hp:1,v:1,accel:0,label:'Нейтральная карта: заметных изменений нет'};toast('Настройка завершена. Результат открыт в гараже')},
+ fuelmap:()=>{const o=S.own[S.cur],c=car(S.cur),draft=Array.isArray(o.mapDraft)?o.mapDraft:[50,50,50,50,50],t=fuelTuneCalc(c,draft);if(!pay(10000))return;o.map={hp:1+t.gain,v:1+t.gain*.14,accel:t.gain*.35,quality:t.quality,graph:draft.slice(),label:'Ручная карта: '+Math.round(t.quality*100)+'% совпадения, +'+t.percent.toFixed(1)+'% мощности'};toast('Топливная карта настроена и применена')},
  neon:v=>{const o=S.own[S.cur],n=v||'';if((o.neon||'')!==n&&(!n||pay(500)))o.neon=n},
  wing:()=>{const o=S.own[S.cur];if(o.wing)o.wing=false;else if(pay(800))o.wing=true},
  up:v=>{const p=PARTS.find(x=>x[0]===v);if(lvl(v)<5&&pay(price(p))){S.own[S.cur].up[v]=lvl(v)+1;beep(660)}},
@@ -1179,6 +1224,17 @@ const ACT={
  collect:()=>{if(S.trip&&Date.now()>=S.trip.end){S.cash+=TRIPS[S.trip.i][2];toast('+'+money(TRIPS[S.trip.i][2]));S.trip=null}},
  box:v=>openBox(+v),
  chase:()=>{if(!ch||ch.over)startChase();else if(!ch.paid){const m=Math.exp((Date.now()-ch.t)/1000*.14);if(m<ch.crash)cashOut(m)}}};
+document.addEventListener('input',e=>{
+ const el=e.target.closest('[data-fuel-slider]');if(!el)return;
+ const i=+el.dataset.fuelSlider,v=+el.value,o=S.own[S.cur];
+ if(!Array.isArray(o.mapDraft))o.mapDraft=[50,50,50,50,50];
+ o.mapDraft[i]=v;
+ const c=car(S.cur),t=fuelTuneCalc(c,o.mapDraft);
+ const val=document.getElementById('fuelVal'+i),bar=document.getElementById('fuelCur'+i),q=document.getElementById('fuelQuality'),g=document.getElementById('fuelGain');
+ if(val)val.textContent=v+'%';if(bar)bar.style.height=v+'%';
+ if(q)q.textContent=Math.round(t.quality*100)+'%';if(g)g.textContent='+'+t.percent.toFixed(1)+'%';
+});
+document.addEventListener('change',e=>{if(e.target.closest('[data-fuel-slider]'))save()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
  ACT[a](b.dataset.v);save();
  if(a==='chase')return drawChase();
@@ -1196,6 +1252,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=30"></script>
+<script src="mp.js?v=31"></script>
 </body>
 </html>
