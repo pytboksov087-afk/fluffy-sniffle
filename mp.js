@@ -319,10 +319,13 @@ function adminPlayerProfile(p){
   <h3 style="margin:12px 0 8px">Выдать деньги</h3>
   <input id="aCustomMoney" type="number" inputmode="numeric" min="1" max="1000000000" step="1" placeholder="Сумма" style="width:100%">
   <button class="btn acc" id="aCustomSend" style="width:100%;margin-top:8px">Выдать деньги</button>
+  <input id="aCustomTake" type="number" inputmode="numeric" min="1" max="1000000000" step="1" placeholder="Сумма для вычитания" style="width:100%;margin-top:8px">
+  <button class="btn red" id="aCustomTakeSend" style="width:100%;margin-top:8px">➖ Вычесть деньги</button>
   <h3 style="margin:14px 0 8px">Добавить кубки</h3>
   <input id="aCustomCups" type="number" inputmode="numeric" min="1" max="1000000000" step="1" placeholder="Количество кубков" style="width:100%">
   <button class="btn" id="aCupsSend" style="width:100%;margin-top:8px">🏆 Добавить кубки</button>
   <button class="btn" id="aFullFuel" style="width:100%;margin-top:8px">⛽ Заправить полный бак</button>
+  <button class="btn red" id="aResetAccount" style="width:100%;margin-top:8px">♻️ Обнулить аккаунт</button>
   <button class="btn" id="aBan" disabled style="width:100%;margin-top:8px">Проверка бана…</button>
   <button class="btn" id="aBack" style="width:100%;margin-top:12px">← К списку игроков</button>`);
  const send=(field,raw,max)=>{
@@ -331,8 +334,19 @@ function adminPlayerProfile(p){
   gift(p.id,{[field]:firebase.database.ServerValue.increment(n)});
  };
  $('aCustomSend').onclick=()=>send('cash',$('aCustomMoney').value,1000000000);
+ $('aCustomTakeSend').onclick=()=>{
+  const n=Math.floor(Number($('aCustomTake').value));
+  if(!Number.isSafeInteger(n)||n<1||n>1000000000)return toast('Введите целое число от 1 до 1 000 000 000');
+  if(!confirm('Вычесть у игрока '+n.toLocaleString('ru-RU')+' $?'))return;
+  gift(p.id,{cash:firebase.database.ServerValue.increment(-n)});
+ };
  $('aCupsSend').onclick=()=>send('cups',$('aCustomCups').value,1000000000);
  $('aFullFuel').onclick=()=>gift(p.id,{fuel:true});
+ $('aResetAccount').onclick=()=>{
+  if(!isAdmin())return toast('Нет доступа');
+  if(!confirm('Точно обнулить весь аккаунт игрока? Машины, улучшения, деньги, кубки и статистика будут сброшены.'))return;
+  gift(p.id,{resetAll:true});
+ };
  const banRef=db.ref('ban/'+p.id),banButton=$('aBan');
  const setBanLabel=value=>{banButton.disabled=false;banButton.textContent=value?'🔓 Разбанить':'⛔ Забанить';banButton.dataset.banned=value?'1':'0'};
  banRef.once('value').then(s=>setBanLabel(!!s.val())).catch(()=>{banButton.disabled=true;banButton.textContent='Не удалось проверить бан'});
