@@ -816,6 +816,7 @@ function trackAt(d){const T=TRACK,s=((d%T.len)+T.len)%T.len;let i=T.N-1;while(T.
  return{x:T.p[i][0]+(T.p[j][0]-T.p[i][0])*k,z:T.p[i][1]+(T.p[j][1]-T.p[i][1])*k,h:T.h[i]+wrap(T.h[j]-T.h[i])*k}}
 
 // Объёмная модель из бокового контура машины
+const VEHICLE_SHEET=new Image();VEHICLE_SHEET.src='assets/vehicles.webp';
 const MODELS={};
 function model3d(id){if(MODELS[id])return MODELS[id];
  const s=SHAPE[id],c=car(id),L=s[0],wins=s[7].split('|').map(pts),all=wins.flat(),belt=Math.min(...all.map(p=>p[1]));
