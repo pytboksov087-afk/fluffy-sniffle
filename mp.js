@@ -39,6 +39,7 @@ try{
 
 function sub(path,fn){const r=db.ref(path);r.on('value',fn,()=>{});subs.push(r)}
 
+// ===== Бан =====
 function showBanScreen(){
  document.body.innerHTML=`
   <style>
@@ -54,7 +55,6 @@ function showBanScreen(){
    </div>
   </div>`;
 }
-
 function showBanBanner(){
  if(banBanner)return;
  banBanner=document.createElement('div');
@@ -253,35 +253,40 @@ if(!S.lastDaily||S.lastDaily!==new Date().toISOString().slice(0,10)){
  },1000);
 }
 
-// ===== Продажа машин =====
+// ===== Продажа выбранной машины (одна кнопка внизу гаража) =====
 function sellValue(id){
  const c=car(id),o=S.own[id];if(!c||!o)return 0;
  let sum=0;PARTS.forEach(p=>{const n=(o.up&&o.up[p[0]])||0;for(let i=0;i<n;i++)sum+=Math.round(p[3]*(i+1)*(1+tier(c)*.6))});
  return Math.round(c.price*0.6+sum*0.5);
 }
-function sellCar(id){
+function sellCurrent(){
+ const id=S.cur;
  if(!S.own[id])return toast('Машины нет');
- if(id===S.cur)return toast('Нельзя продать текущую');
  if(id==='v1'||id==='alpha50')return toast('Стартовую продать нельзя');
  const val=sellValue(id);
  if(!confirm(`Продать ${car(id).n} за ${money(val)}?`))return;
- delete S.own[id];S.cash+=val;save();render();toast('Продано: +'+money(val));
+ delete S.own[id];
+ const next=Object.keys(S.own)[0]||'v1';
+ S.cur=next;
+ S.cash+=val;save();render();toast('Продано: +'+money(val));
 }
 const oldRenderSell=render;
 render=function(){
  oldRenderSell();
- document.querySelectorAll('#main .card').forEach(card=>{
-  const btns=card.querySelectorAll('[data-a="pick"]');
-  btns.forEach(btn=>{
-   const id=btn.dataset.v;
-   if(id&&S.own[id]&&id!==S.cur&&id!=='v1'&&id!=='alpha50'&&!card.querySelector(`[data-sell="${id}"]`)){
-    const sb=document.createElement('button');
-    sb.className='btn red';sb.textContent='Продать '+money(sellValue(id));sb.dataset.sell=id;sb.style.marginLeft='6px';
-    sb.onclick=()=>sellCar(id);
-    btn.parentElement.appendChild(sb);
-   }
-  });
- });
+ if(page==='garage'){
+  const main=$('main');if(main&&!$('btnSellCur')){
+   const c=car(S.cur);
+   const canSell=S.cur!=='v1'&&S.cur!=='alpha50';
+   const btn=document.createElement('button');
+   btn.id='btnSellCur';
+   btn.className='big red';
+   btn.style.marginTop='8px';
+   btn.textContent=canSell?'Продать '+c.n+' за '+money(sellValue(S.cur)):'Эту машину продать нельзя';
+   btn.disabled=!canSell;
+   btn.onclick=sellCurrent;
+   main.appendChild(btn);
+  }
+ }
 };
 
 // ===== Погоня: сняты лимиты =====
@@ -338,7 +343,8 @@ function list(){
   });
  }).catch(fail);
 }
- // ===== Комнаты и друзья =====
+
+// ===== Комнаты и друзья =====
 function roomsMenu(){
  modal(`<h2>👥 Комнаты</h2>
   <p class="mut" style="margin:8px 0">Создайте комнату или войдите по коду.</p>
