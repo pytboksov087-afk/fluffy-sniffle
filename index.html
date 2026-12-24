@@ -308,6 +308,11 @@ input[type=text]{background:#090b14;border-color:#45435c}
  .drift-pedals .drift-handbrake{height:42px}
 }
 
+
+/* Premium vector finish */
+.veh{shape-rendering:geometricPrecision;overflow:visible;filter:drop-shadow(0 5px 5px #0008)}
+.garage-stage .veh{filter:drop-shadow(0 15px 12px #000c) drop-shadow(0 0 16px #b84dff30)}
+.lane .veh{filter:drop-shadow(0 5px 5px #000b)}
 </style>
 </head>
 <body>
@@ -571,7 +576,7 @@ function wheel(x,y,r,k,st,knob){
  <circle cx="${x}" cy="${y}" r="${(r+R)/2}" fill="none" stroke="#23252c" stroke-width="1.4"/>
  <circle cx="${x}" cy="${y}" r="${R}" fill="#101217"/><circle cx="${x}" cy="${y}" r="${R*.72}" fill="#565c66"/><circle cx="${x}" cy="${y}" r="${R*.42}" fill="#2b2e35"/>
  <path d="M${x-R*.68} ${y-R*.15}A${R*.7} ${R*.7} 0 0 1 ${x-R*.2} ${y-R*.68}" stroke="#d81f2a" stroke-width="${R*.22}" fill="none"/>
- <g class="wh"><circle cx="${x}" cy="${y}" r="${R*.95}" fill="none" stroke="${col}" stroke-width="${Math.max(2,R*.11)}"/>${inner}<circle cx="${x}" cy="${y}" r="${R*.18}" fill="${CH}"/></g>`}
+ <circle cx="${x}" cy="${y}" r="${R*.58}" fill="none" stroke="#aeb5c0" stroke-opacity=".48" stroke-width="${Math.max(1,R*.035)}"/><circle cx="${x-R*.55}" cy="${y}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><circle cx="${x+R*.55}" cy="${y}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><circle cx="${x}" cy="${y-R*.55}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><circle cx="${x}" cy="${y+R*.55}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><g class="wh"><circle cx="${x}" cy="${y}" r="${R*.95}" fill="none" stroke="${col}" stroke-width="${Math.max(2,R*.11)}"/>${inner}<circle cx="${x}" cy="${y}" r="${R*.18}" fill="${CH}"/></g>`}
 
 function carSVG(c,o,police){
  const[L,ro,wb,R,rk,rim,prof,glass,doors,head,tail,flags,crease]=SHAPE[c.id];
@@ -1138,6 +1143,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=25"></script>
+<script src="mp.js?v=26"></script>
 </body>
 </html>
