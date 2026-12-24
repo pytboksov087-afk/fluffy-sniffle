@@ -17,12 +17,19 @@ vDrag=()=>soloDrag().replace(/БОСС (\d+)\/5</,'БОСС $1/'+BOSSES.length+'
 
 let db=null,uid=null,offset=0,banned=false,lastSig='',subs=[],banBanner=null;
 const now=()=>Date.now()+offset;
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=v=>Number(v)||0;
 const myName=()=>String(user.first_name||user.username||('Игрок '+String(uid||'').slice(0,4))).slice(0,16);
 const me=()=>({n:myName(),car:S.cur,paint:skin(S.cur).paint,uid:uid});
 const isAdmin=()=>Number(user.id)===ADMIN_TG;
 const playerKey=()=>String(user.id||uid||('a'+Math.random().toString(36).slice(2,8)));
+function publishPresence(){
+ if(!db||!uid||banned)return;
+ const ref=db.ref('online/'+playerKey());
+ ref.onDisconnect().remove().catch(()=>{});
+ ref.set({n:myName(),uid:uid,t:now()}).catch(()=>{});
+}
 
 try{
  firebase.initializeApp(CFG);
@@ -32,7 +39,7 @@ try{
   subs.forEach(r=>r.off());subs=[];
   if(!u){uid=null;firebase.auth().signInAnonymously().catch(()=>toast('Онлайн недоступен'));return}
   uid=u.uid;lastSig='';banned=false;
-  listen();publish();
+  listen();publish();publishPresence();
  });
 }catch(e){db=null;toast('Firebase не подключился')}
 
@@ -107,6 +114,7 @@ function publish(){
  if(uid&&playerKey()!==uid)db.ref('players/'+uid).remove().catch(()=>{});
 }
 setInterval(publish,5000);
+setInterval(publishPresence,30000);
 
 function players(){
  return db.ref('players').get().then(s=>{
@@ -121,7 +129,7 @@ function loadTop(){
  publish();
  players().then(l=>{
   if(!$('topBox'))return;
-  const seen=new Set(),uniq=l.filter(p=>{const k=String(p.n||'').toLowerCase().trim()+'|'+num(p.cups);if(seen.has(k))return false;seen.add(k);return true});
+  const uniq=l;
   $('topBox').innerHTML=(uniq.slice(0,50).map((p,i)=>`<div class="row" style="padding:10px 6px;${p.id===playerKey()?'color:#e4ff1a':''}"><b>${i+1}. ${esc(p.n)}</b><b>🏆 ${num(p.cups)}</b></div><div class="mut" style="padding:0 6px">побед ${num(p.wins)} · дрифт ${num(p.bestD)} · стант ${num(p.bestS)}</div>`).join(''))||'Пока никого нет';
  }).catch(()=>{if($('topBox'))$('topBox').textContent='Не удалось загрузить топ'});
 }
@@ -234,7 +242,7 @@ endPlay=function(why){
 
 // ===== Ежедневная награда =====
 function dailyReward(){
- const today=new Date().toISOString().slice(0,10);
+ const today=dayKey();
  if(S.lastDaily===today){toast('Сегодня награда уже получена');return}
  const streak=(S.dailyStreak||0)+1,reward=500+streak*200;
  S.cash+=reward;S.dailyStreak=streak;S.lastDaily=today;save();render();
@@ -298,7 +306,7 @@ function panel(){
 function list(){
  Promise.all([players(),db.ref('ban').get()]).then(([l,s])=>{
   const bans=s.val()||{},box=$('aList');if(!box)return;
-  const seen=new Set(),uniq=l.filter(p=>{const k=String(p.n||'').toLowerCase().trim();if(seen.has(k))return false;seen.add(k);return true});
+  const uniq=l.slice();
   Object.keys(bans).forEach(id=>{if(!uniq.some(p=>p.id===id))uniq.push({id:id,n:'Забанен '+id.slice(0,6),cups:0})});
   box.innerHTML=uniq.map((p,i)=>`<div style="padding:8px 0;border-top:1px solid #27304a"><b>${esc(p.n)}</b> <span class="mut">🏆 ${num(p.cups)}</span>
    <div class="row wrap"><button class="btn" data-i="${i}" data-do="cash">+$10 000</button><button class="btn" data-i="${i}" data-do="fuel">⛽</button><button class="btn" data-i="${i}" data-do="cups">+100 🏆</button><button class="btn" data-i="${i}" data-do="reset">Обнулить аккаунт</button><button class="btn red" data-i="${i}" data-do="ban">${bans[p.id]?'Разбанить':'Бан'}</button></div></div>`).join('')||'Никого нет';
@@ -351,16 +359,17 @@ async function joinRoom(){
  enterRoom(ref,'b',code);
 }
 function enterRoom(ref,role,code){
+ let startScheduled=false;
  modal(`<h2>Комната ${code}</h2>
   <p class="mut" id="roomStat">Ждём соперника…</p>
   <button class="btn" id="copyCode" type="button" style="width:100%;margin-top:8px">📋 Скопировать код</button>
   <div class="row" style="margin-top:14px"><button class="btn" id="roomLeave" type="button" style="flex:1">Выйти</button></div>`);
  $('copyCode').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('Код скопирован'));else toast('Код: '+code)};
- $('roomLeave').onclick=()=>{ref.child('p/'+role).update({gone:true}).catch(()=>{});ref.remove().catch(()=>{});hide()};
+ $('roomLeave').onclick=()=>{ref.child('p/'+role).update({gone:true}).catch(()=>{});hide();setTimeout(()=>ref.remove().catch(()=>{}),30000)};
  const other=role==='a'?'b':'a';
  ref.child('p/'+other).on('value',s=>{
   const v=s.val();
-  if(v&&!v.gone){$('roomStat').textContent='Соперник: '+esc(v.n||'Игрок')+' — старт через 3 сек';ref.child('startAt').set(now()+3000)}
+  if(v&&!v.gone&&!startScheduled){startScheduled=true;$('roomStat').textContent='Соперник: '+esc(v.n||'Игрок')+' — старт через 3 сек';ref.child('startAt').transaction(t=>t||now()+3000).catch(()=>{startScheduled=false})}
  });
  ref.child('startAt').on('value',s=>{
   if(s.val()&&!ref.__started){ref.__started=true;hide();startDrift(true)}
@@ -396,13 +405,18 @@ function loadFriends(){
 }
 function inviteFriend(id){
  if(!db)return;
- const code=String(1000+Math.floor(Math.random()*9000));
- db.ref('rooms/'+code).set({created:now(),mode:'room',host:playerKey(),p:{a:{n:myName(),car:S.cur,paint:skin(S.cur).paint,uid:user.id||''}}}).then(()=>{
-  db.ref('invites/'+id).set({code:code,from:myName(),t:now()}).then(()=>{
-   toast('Приглашение отправлено');
-   enterRoom(db.ref('rooms/'+code),'a',code);
-  });
- }).catch(()=>toast('Ошибка'));
+ let code,ref,res;
+ const create=async()=>{
+  for(let i=0;i<10;i++){
+   code=String(1000+Math.floor(Math.random()*9000));ref=db.ref('rooms/'+code);
+   res=await ref.transaction(v=>v?undefined:{created:now(),mode:'room',host:playerKey(),p:{a:{n:myName(),car:S.cur,paint:skin(S.cur).paint,uid:user.id||''}}});
+   if(res.committed)break;
+  }
+  if(!res||!res.committed)throw new Error('room-code-collision');
+  await db.ref('invites/'+id).set({code:code,from:myName(),t:now()});
+  toast('Приглашение отправлено');enterRoom(ref,'a',code);
+ };
+ create().catch(()=>toast('Не удалось отправить приглашение'));
 }
 if(db){
  const key=playerKey();
@@ -424,7 +438,7 @@ const oldRenderFinal=render;
 render=function(){
  oldRenderFinal();
  // Ежедневная награда
- const today=new Date().toISOString().slice(0,10);
+ const today=dayKey();
  if(S.lastDaily!==today&&!$('dailyBtn')){
   const main=$('main');if(main){
    const btn=document.createElement('button');
