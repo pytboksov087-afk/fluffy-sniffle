@@ -117,11 +117,12 @@ setInterval(publish,5000);
 setInterval(publishPresence,30000);
 
 function players(){
- return db.ref('players').get().then(s=>{
-  const data=s.val()||{};
-  const l=Object.keys(data).map(id=>{
-   const value=data[id],p=value&&typeof value==='object'?value:{};
-   return Object.assign({},p,{id:id,n:p.n||('Игрок '+id)});
+ // Read the complete server snapshot (not a possibly stale local get() cache).
+ return db.ref('players').once('value').then(s=>{
+  const l=[];
+  s.forEach(c=>{
+   const value=c.val(),p=value&&typeof value==='object'?value:{};
+   l.push(Object.assign({},p,{id:c.key,n:p.n||('Игрок '+c.key)}));
   });
   l.sort((a,b)=>num(b.cups)-num(a.cups));
   return l;
