@@ -790,6 +790,7 @@ function openFuelTune(){
  }
  if(!S.own[id]||typeof S.own[id]!=='object')S.own[id]={up:{},paint:c.col};
  const o=S.own[id];
+ const safeName=String(c.n||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const raw=Array.isArray(o.mapDraft)?o.mapDraft:[50,50,50,50,50];
  const draft=Array.from({length:5},(_,i)=>{
   const n=Number(raw[i]);
@@ -797,7 +798,7 @@ function openFuelTune(){
  });
  o.mapDraft=draft.slice();
  modalEl.innerHTML=`<div class="card fuel-modal-card">
- <div class="mode-eyebrow"><span class="mode-dot"></span> ENGINE CONTROL · ${esc(c.n)}</div>
+ <div class="mode-eyebrow"><span class="mode-dot"></span> ENGINE CONTROL · ${safeName}</div>
  <h2 style="margin:10px 0 6px">Настройка топливной карты</h2>
  <p class="mut">Подбери рабочую кривую. Идеальный профиль скрыт. Деньги спишутся только после завершения.</p>
  <div class="fuel-graph">${draft.map((v,i)=>`<div class="fuel-col"><div class="fuel-bars"><b id="fuelModalCur${i}" style="height:${v}%"></b></div><small>${i+1}</small></div>`).join('')}</div>
@@ -1307,6 +1308,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=36"></script>
+<script src="mp.js?v=37"></script>
 </body>
 </html>
