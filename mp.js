@@ -4,6 +4,7 @@ const CFG={apiKey:'AIzaSyAxo4LWngAAIUqg9yiQdd36hhtQtXMwGOM',databaseURL:'https:/
 const ADMIN_TG=1304104739;
 const user=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{};
 
+// ===== 40 боссов =====
 const NAMES=['Ржавый Дэн','Шнурок','Батя','Валера Жига','Серый','Кирпич','Таксист Гоги','Студент','Дядя Миша','Лёха Турбо','Марго','Физрук','Цыган','Барон','Клаксон','Шумахер с района','Ведьма','Молот','Самурай','Японец','Крот','Фантом','Гроза МКАДа','Кобра','Доктор','Немец','Профессор','Валькирия','Танкист','Итальянец','Шторм','Банкир','Пуля','Химера','Монарх','Призрак','Император','Легенда','Тень','Хозяин ночи'];
 const pool=CARS.filter(c=>!c.moto);
 BOSSES.splice(0,BOSSES.length,...NAMES.map((n,i)=>{
@@ -14,6 +15,7 @@ BOSSES.splice(0,BOSSES.length,...NAMES.map((n,i)=>{
 const soloDrag=vDrag;
 vDrag=()=>soloDrag().replace(/БОСС (\d+)\/5</,'БОСС $1/'+BOSSES.length+'<');
 
+// ===== Подключение =====
 let db=null,uid=null,offset=0,banned=false,lastSig='',subs=[],banBanner=null;
 const now=()=>Date.now()+offset;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -98,6 +100,7 @@ function listen(){
  });
 }
 
+// ===== Топ =====
 function publish(){
  if(!uid||banned)return;
  const key=playerKey(),d={n:myName(),cups:S.cups,wins:S.wins,bestD:S.bestD,bestS:S.bestS};
@@ -124,6 +127,7 @@ function loadTop(){
 }
 vTop=()=>{setTimeout(loadTop,0);return '<div class="card" id="topBox">Загрузка…</div>'};
 
+// ===== Подбор =====
 let busy=false;
 function find(mode,bot,online){
  if(busy)return;if(!db||!uid||banned)return bot();
@@ -152,6 +156,7 @@ function find(mode,bot,online){
  }).catch(toBot);
 }
 
+// ===== Общая логика =====
 function watch(m,clock,end){
  m.mine=null;m.fin=null;m.over=false;m.sent=0;m.end=end;
  m.ref.child('p/'+m.other).on('value',s=>{if(s.val())m.foe=s.val()});
@@ -177,6 +182,7 @@ function send(m,s){const t=performance.now();if(t-m.sent<100)return;m.sent=t;m.r
 const foeCar=(f,fallback)=>{const c=car(f.car);if(c)return c;const myHp=stats().hp,minHp=myHp*0.7,maxHp=myHp*1.3;let list=CARS.filter(x=>!x.moto&&x.hp>=minHp&&x.hp<=maxHp);if(!list.length){const sorted=CARS.filter(x=>!x.moto).sort((a,b)=>Math.abs(a.hp-myHp)-Math.abs(b.hp-myHp));list=[sorted[0]]}return list[Math.floor(Math.random()*list.length)]};
 const foePaint=f=>/^#[0-9a-f]{6}$/i.test(f.paint)?f.paint:'#2f6bff';
 
+// ===== Драг вдвоём =====
 const soloRace=startRace;
 function onlineDrag(m){setTimeout(()=>{soloRace(false);if(!R){m.over=false;return drop(m)}const f=m.foe,fc=foeCar(f);R.mp=m;R.name=String(f.n).slice(0,16);$('rName').textContent='vs '+R.name+' · онлайн';$('foe').innerHTML='<b>'+esc(R.name)+'</b>'+vSVG(fc,{paint:foePaint(f)},true);$('foe').className='lane'+(fc.moto?' moto':'');watch(m,()=>R&&R.mp===m?R.t:null,win=>{if(R&&R.mp===m)endRace(win)})},Math.max(0,m.at-2000-now()))}
 startRace=function(boss){if(boss)return soloRace(true);tick();if(S.fuel<1)return toast('Нет топлива: +1 каждую минуту');find(car(S.cur).moto?'drag_moto':'drag_car',()=>soloRace(false),onlineDrag)};
@@ -195,6 +201,7 @@ frame=function(dt){
 const soloQuit=ACT.quit;
 ACT.quit=()=>{if(R&&R.mp)drop(R.mp);soloQuit()};
 
+// ===== Дрифт вдвоём =====
 const soloDrift=startDrift;
 function onlineDrift(m){
  soloDrift(true);if(!P){m.over=false;return drop(m)}
@@ -226,6 +233,7 @@ endPlay=function(why){
  if(p.prog>=LAPS*TRACK.N){P=null;finished(m,p.t);toast('Финиш! Ждём результат…')}
 };
 
+// ===== Ежедневная награда =====
 function dailyReward(){
  const today=new Date().toISOString().slice(0,10);
  if(S.lastDaily===today){toast('Сегодня награда уже получена');return}
@@ -245,6 +253,7 @@ if(!S.lastDaily||S.lastDaily!==new Date().toISOString().slice(0,10)){
  },1000);
 }
 
+// ===== Продажа машин =====
 function sellValue(id){
  const c=car(id),o=S.own[id];if(!c||!o)return 0;
  let sum=0;PARTS.forEach(p=>{const n=(o.up&&o.up[p[0]])||0;for(let i=0;i<n;i++)sum+=Math.round(p[3]*(i+1)*(1+tier(c)*.6))});
@@ -275,6 +284,7 @@ render=function(){
  });
 };
 
+// ===== Погоня: сняты лимиты =====
 startChase=function(){
  const bet=Math.floor(+$('bet').value),auto=parseFloat($('auto').value.replace(',','.'));
  if(!(bet>=10))return toast('Ставка от $10');
@@ -285,6 +295,7 @@ startChase=function(){
  const iv=setInterval(()=>{const m=Math.exp((Date.now()-ch.t)/1000*.14);if(ch.auto&&!ch.paid&&ch.auto<=ch.crash&&m>=ch.auto)cashOut(ch.auto);if(m>=ch.crash){ch.m=ch.crash;ch.over=true;clearInterval(iv);S.hist=[ch.crash,...S.hist].slice(0,5);save();beep(140,.5)}else ch.m=m;drawChase()},60);
 };
 
+// ===== Админка =====
 const fail=()=>toast('Отказано: проверьте правила Firebase');
 const gift=(id,data)=>db.ref('gifts/'+id).update(data).then(()=>toast('Отправлено')).catch(fail);
 
@@ -327,7 +338,7 @@ function list(){
   });
  }).catch(fail);
 }
-
+ // ===== Комнаты и друзья =====
 function roomsMenu(){
  modal(`<h2>👥 Комнаты</h2>
   <p class="mut" style="margin:8px 0">Создайте комнату или войдите по коду.</p>
@@ -369,6 +380,77 @@ function enterRoom(ref,role,code){
   if(s.val()&&!ref.__started){ref.__started=true;hide();startDrift(true)}
  });
 }
+
 function friendsMenu(){
  if(!db)return toast('Нет Firebase');
- modal(`<h2>🤝 Друзья</
+ modal(`<h2>🤝 Друзья</h2>
+  <input type="text" id="frId" placeholder="Telegram ID друга" style="margin-top:8px">
+  <button class="btn acc" id="frAdd" type="button" style="width:100%;margin-top:8px">Добавить друга</button>
+  <div id="frList" style="margin-top:12px;text-align:left">Загрузка…</div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="frClose" type="button" style="flex:1">Закрыть</button></div>`);
+ $('frClose').onclick=hide;
+ $('frAdd').onclick=()=>{
+  const id=String($('frId').value||'').trim();
+  if(!/^\d+$/.test(id))return toast('Введите числовой ID');
+  db.ref('friends/'+playerKey()+'/'+id).set(true).then(()=>{toast('Друг добавлен');loadFriends()}).catch(()=>toast('Ошибка'));
+ };
+ loadFriends();
+}
+function loadFriends(){
+ const key=playerKey(),box=$('frList');if(!box)return;
+ db.ref('friends/'+key).once('value').then(s=>{
+  const list=s.val()||{},ids=Object.keys(list);
+  if(!ids.length){box.innerHTML='<p class="mut">Пока нет друзей</p>';return}
+  Promise.all(ids.map(id=>db.ref('online/'+id).once('value').then(o=>({id,online:!!o.val(),name:(o.val()&&o.val().n)||('ID '+id.slice(0,6))}))))
+   .then(arr=>{
+    box.innerHTML=arr.map(f=>`<div class="row" style="padding:8px 0;border-top:1px solid #27304a"><div><b>${esc(f.name)}</b><div class="mut">${f.online?'🟢 онлайн':'⚪ офлайн'}</div></div><button class="btn" data-fr="${f.id}" type="button">Пригласить</button></div>`).join('');
+    box.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>inviteFriend(b.dataset.fr));
+   });
+ }).catch(()=>{box.innerHTML='<p class="mut">Ошибка загрузки</p>'});
+}
+function inviteFriend(id){
+ if(!db)return;
+ const code=String(1000+Math.floor(Math.random()*9000));
+ db.ref('rooms/'+code).set({created:now(),mode:'room',host:playerKey(),p:{a:{n:myName(),car:S.cur,paint:skin(S.cur).paint,uid:user.id||''}}}).then(()=>{
+  db.ref('invites/'+id).set({code:code,from:myName(),t:now()}).then(()=>{
+   toast('Приглашение отправлено');
+   enterRoom(db.ref('rooms/'+code),'a',code);
+  });
+ }).catch(()=>toast('Ошибка'));
+}
+if(db){
+ const key=playerKey();
+ db.ref('invites/'+key).on('value',s=>{
+  const v=s.val();if(!v||!v.code)return;
+  db.ref('invites/'+key).remove().catch(()=>{});
+  toast('📨 Приглашение в комнату '+v.code+' от '+esc(v.from||'друга'));
+  const m=$('modal');if(m){
+   m.innerHTML='<div class="card"><h2>📨 Приглашение</h2><p class="mut">Комната '+esc(v.code)+' от '+esc(v.from||'друга')+'</p><div class="row" style="margin-top:14px"><button class="btn" id="invNo" type="button" style="flex:1">Отклонить</button><button class="btn acc" id="invYes" type="button" style="flex:1">Войти</button></div></div>';
+   m.style.display='flex';
+   $('invNo').onclick=hide;
+   $('invYes').onclick=()=>{hide();if($('roomCode'))$('roomCode').value=v.code;joinRoom()};
+  }
+ });
+}
+
+// ===== Кнопки в интерфейсе =====
+const oldRenderFinal=render;
+render=function(){
+ oldRenderFinal();
+ if(page==='race'&&tab==='drag'&&!$('btnRooms')){
+  const main=$('main');if(main){
+   main.insertAdjacentHTML('beforeend','<button class="big" id="btnRooms" type="button" style="margin-top:8px">👥 Комнаты</button><button class="big alt" id="btnFriends" type="button" style="margin-top:8px">🤝 Друзья</button>');
+   $('btnRooms').onclick=roomsMenu;
+   $('btnFriends').onclick=friendsMenu;
+  }
+ }
+};
+render();
+
+if(isAdmin()){
+ const btn=document.createElement('button');
+ btn.className='chip';btn.textContent='🛠';
+ btn.onclick=()=>{if(!db)return toast('Нет Firebase');panel()};
+ document.querySelector('header').appendChild(btn);
+}
+})();
