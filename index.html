@@ -115,6 +115,62 @@ input[type=text]{background:#090b14;border-color:#45435c}
 .sw{box-shadow:0 3px 10px #0009}
 @media(max-height:700px){.garage-hero{min-height:270px;padding-top:170px}}
 
+
+/* ===== Full vehicle showcase + redesigned race modes ===== */
+.garage-hero{min-height:0;padding:14px;margin:2px 0 14px;border-radius:25px;background:radial-gradient(ellipse at 50% 55%,#28334a 0%,#111522 48%,#070910 100%);border:1px solid #6f4a8f;box-shadow:0 16px 38px #000b,0 0 25px #a92cff22;overflow:hidden}
+.garage-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(130deg,#d84cff18,transparent 42%,#31bfff12);pointer-events:none}
+.garage-head{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;z-index:2}
+.garage-stage{height:205px;position:relative;display:flex;align-items:center;justify-content:center;margin:0 -4px;isolation:isolate}
+.garage-stage:before{content:"";position:absolute;left:8%;right:8%;bottom:18px;height:34px;border-radius:50%;background:#000c;filter:blur(14px);z-index:-1}
+.garage-floor{position:absolute;left:0;right:0;bottom:15px;height:55px;background:linear-gradient(180deg,transparent,#8e5bb51c 55%,#a7c9ff12);border-bottom:1px solid #b4a1d733;transform:perspective(90px) rotateX(12deg)}
+.garage-stage .veh{width:100%;max-width:570px;height:190px;object-fit:contain;filter:drop-shadow(0 13px 10px #000c) drop-shadow(0 0 13px #b84dff25);position:relative;z-index:1}
+.garage-stage.is-moto .veh{max-width:410px;height:190px}
+.garage-selected{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;background:#080b14bd;border:1px solid #ffffff20;color:#aab2c9;font-size:10px;letter-spacing:1px}
+.garage-selected b{color:#fff;font-size:12px;letter-spacing:0}
+.mode-panel{position:relative;overflow:hidden;padding:17px;border-radius:22px;border:1px solid #4d4265;background:linear-gradient(145deg,#171b2b,#0a0c14 75%);box-shadow:0 12px 30px #0008;margin:0 0 12px}
+.mode-panel:after{content:"";position:absolute;width:190px;height:190px;right:-85px;top:-95px;border-radius:50%;background:#a34cff16;filter:blur(10px);pointer-events:none}
+.mode-eyebrow{font-size:10px;font-weight:950;letter-spacing:1.6px;color:#aeb5cc;display:flex;align-items:center;gap:8px}
+.mode-dot{width:8px;height:8px;border-radius:50%;background:#f5bd46;box-shadow:0 0 12px currentColor}
+.drag-dot{color:#f5bd46;background:#f5bd46}.drift-dot{color:#46c7ff;background:#46c7ff}.stunt-dot{color:#e15cff;background:#e15cff}
+.mode-title{font-size:34px;line-height:1;font-weight:1000;letter-spacing:-1px;margin:10px 0 7px;color:#fff}
+.mode-title em{font-style:italic;color:#d96bff;text-shadow:0 0 18px #a735ff55}
+.drag-panel .mode-title em{color:#ffcb54}.drift-panel .mode-title em{color:#4acfff}.stunt-panel .mode-title em{color:#e06aff}
+.mode-copy{font-size:13px;line-height:1.5;color:#aeb5c9;max-width:440px}
+.drag-lights{height:74px;margin:15px 0 13px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:13px;background:linear-gradient(180deg,#0b0e17,#202433);border:1px solid #ffffff19;position:relative;overflow:hidden}
+.drag-lights:before,.drag-lights:after{content:"";position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#f4c65a,transparent)}
+.drag-lights:before{top:12px}.drag-lights:after{bottom:12px}
+.drag-lights i{width:17px;height:17px;border-radius:50%;background:#55232a;border:2px solid #8a4852;box-shadow:inset 0 0 7px #000}
+.drag-lights i:last-of-type{background:#ffbf3e;box-shadow:0 0 16px #ffbf3e}
+.drag-lights span{font-size:10px;font-weight:950;letter-spacing:1.5px;color:#c5c9d5}
+.mode-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.mode-stats>div{padding:10px 9px;border-radius:12px;background:#080b14c9;border:1px solid #ffffff18;min-width:0}
+.mode-stats small,.stunt-preview small{display:block;color:#8790aa;font-size:9px;font-weight:900;letter-spacing:1px;margin-bottom:4px}
+.mode-stats b{display:block;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.league-progress{margin-top:12px}.league-progress .row{font-size:10px;color:#b9c1d5;margin-bottom:7px}.league-progress .bar{height:8px}
+.boss-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;margin-bottom:12px;border:1px solid #803c50;border-radius:18px;background:linear-gradient(120deg,#29131e,#100d17)}
+.boss-panel h3{margin:8px 0 3px}.boss-panel p{font-size:11px;color:#c0aeb9}
+.drag-start span{display:block;font-size:10px;opacity:.8;margin-top:3px}
+.stunt-preview{display:flex;align-items:center;justify-content:space-around;gap:10px;margin:17px 0;padding:14px 8px;border-radius:16px;background:linear-gradient(110deg,#301344,#111321 60%,#291239);border:1px solid #a34dca55}
+.stunt-preview>div:not(.stunt-ring){text-align:center}.stunt-preview b{font-size:22px;color:#f1c2ff;display:block}
+.stunt-ring{width:44px;height:44px;border:2px solid #d15bff;border-radius:50%;display:grid;place-items:center;color:#f3a5ff;font-size:23px;box-shadow:0 0 18px #bc44ff55}
+.trick-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.trick-chips span{font-size:10px;padding:6px 9px;border-radius:20px;background:#281536;color:#e8c1ff;border:1px solid #a24acb55}
+.stunt-start{background:linear-gradient(100deg,#a52bdb,#6335bd)!important}
+.drift-track{height:112px;margin:15px 0;border-radius:15px;position:relative;overflow:hidden;background:linear-gradient(160deg,#121c2d,#303341 48%,#090c14);border:1px solid #4acfff55;display:flex;flex-direction:column;justify-content:flex-end;padding:13px}
+.drift-track:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(165deg,transparent 0 24px,#ffffff0b 25px 27px);transform:scale(1.4)}
+.drift-track-line{position:absolute;width:150%;height:28px;left:-15%;top:32px;border-top:5px solid #e8edf5;border-bottom:5px solid #e8edf5;transform:rotate(-12deg);border-radius:50%;box-shadow:0 0 14px #4acfff66}
+.drift-smoke{position:absolute;width:130px;height:55px;right:18px;top:18px;background:#c9d5e8;filter:blur(24px);opacity:.25;border-radius:50%}
+.drift-track b,.drift-track small{position:relative;z-index:1;text-shadow:0 2px 8px #000}.drift-track b{font-size:15px;letter-spacing:2px}.drift-track small{font-size:9px;color:#aab7ca;letter-spacing:1px;margin-top:3px}
+.mode-choice{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.mode-choice>div{padding:11px 9px;border-radius:14px;background:#080c16;border:1px solid #ffffff1b;min-width:0}
+.mode-choice b,.mode-choice small{display:block}.mode-choice b{font-size:11px}.mode-choice small{font-size:9px;color:#9da6bd;min-height:26px;margin:5px 0}
+.mode-choice .big{font-size:11px;padding:12px 5px}
+.vehicle-select{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.vehicle-select-item{min-width:0;padding:9px;border-radius:14px;background:#090c15;border:1px solid #34394d;color:#fff;text-align:left}
+.vehicle-select-item.selected{border-color:#d15bff;box-shadow:0 0 15px #b341ff35}
+.vehicle-select-item span{display:flex;align-items:center;height:76px}.vehicle-select-item .veh{width:100%;height:72px;object-fit:contain}
+.vehicle-select-item b,.vehicle-select-item small{display:block}.vehicle-select-item b{font-size:12px}.vehicle-select-item small{font-size:10px;color:#9da6bd;margin-top:3px}
+@media(max-width:380px){.garage-stage{height:175px}.garage-stage .veh{height:165px}.mode-title{font-size:30px}.mode-choice{grid-template-columns:1fr}.mode-stats b{font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -464,19 +520,22 @@ function render(){
  if(page==='race')h=`<div class="tabs">${[['drag','ДРАГ'],['drift','ДРИФТ'],['stunt','СТАНТ'],['chase','ПОГОНЯ'],['trip','ВЫЛАЗКИ'],['top','🏆 ТОП']].map(t=>`<button data-a="tab" data-v="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`+{drag:vDrag,drift:()=>vMode(false),stunt:()=>vMode(true),chase:vChase,trip:vTrip,top:vTop}[tab]();
  else h={garage:vGarage,box:vBox,shop:vShop}[page]();
  $('main').innerHTML=h;tick();if(page==='race'&&tab==='chase')drawChase()}
-const hero=()=>`<section class="garage-hero"><div class="garage-kicker">NIGHT QUARTER · STREET RACING</div><div class="garage-car"><div><div class="garage-name">${car(S.cur).n}</div><div class="garage-meta">${cls(car(S.cur))} · твой автомобиль</div></div><span class="tag">ГАРАЖ</span></div><div class="garage-stats"><span>⚡ ${stats().hp} л.с.</span><span>🏁 ${stats().v} км/ч</span><span>🏆 ${S.cups} кубков</span></div></section>`;
+const hero=()=>{const c=car(S.cur),o=skin(S.cur),s=stats();return \`<section class="garage-hero">
+ <div class="garage-head"><div><div class="garage-kicker">NIGHT QUARTER · STREET CULTURE</div><div class="garage-name">\${c.n}</div><div class="garage-meta">\${cls(c)} · \${c.moto?'МОТОТЕХНИКА':'ТВОЙ АВТОМОБИЛЬ'}</div></div><span class="tag">ГАРАЖ</span></div>
+ <div class="garage-stage \${c.moto?'is-moto':''}"><div class="garage-floor"></div>\${vSVG(c,o,false)}</div>
+ <div class="garage-stats"><span>⚡ \${s.hp} л.с.</span><span>🏁 \${s.v} км/ч</span><span>🏆 \${S.cups} кубков</span></div>
+ <div class="garage-selected">ВЫБРАНО В ГАРАЖЕ <b>\${c.n}</b></div></section>\`};
 const fuelCard=()=>`<div class="card row"><b>⛽ Топливо ${S.fuel} / 12</b><button class="btn" data-a="fuel" ${S.fuel>=12?'disabled':''}>Полный бак $200</button></div>`;
 const reward=()=>180+tier(car(S.cur))*220+league()*100;
 function vDrag(){const l=league(),nx=LEAGUES[l+1],b=BOSSES[S.boss];
- return hero()+`<div class="card"><h3>🏆 ЛИГА · ${LEAGUES[l][0]}</h3><div class="mut">${nx?S.cups+' / '+nx[1]+' → '+nx[0]:'Высшая лига'}</div><div class="bar"><i style="width:${nx?(S.cups-LEAGUES[l][1])/(nx[1]-LEAGUES[l][1])*100:100}%"></i></div><div class="row mut"><span>Побед: ${S.wins}</span><span>Заездов: ${S.races}</span></div></div>
- ${b?`<div class="card row" style="border-color:#7a2338"><div><span class="tag red">БОСС ${S.boss+1}/5</span><h3>${b[0]}</h3><div class="mut">${car(b[1]).n} · ${b[2]} л.с. · приз ${money(b[4])}</div></div><button class="btn red" data-a="boss">ВЫЗОВ</button></div>`:'<div class="card">👑 Все боссы побеждены</div>'}
- ${fuelCard()}<button class="big" data-a="go">⚡ СТАРТ · приз от ${money(reward())}</button>`}
+ return hero()+'<section class="mode-panel drag-panel"><div class="mode-eyebrow"><span class="mode-dot drag-dot"></span> NIGHT QUARTER RACING</div><div class="mode-title">ДРАГ <em>RACE</em></div><p class="mode-copy">Чистый старт. Быстрое переключение. Кто первым пересечёт финиш?</p><div class="drag-lights"><i></i><i></i><i></i><span>СТАРТОВАЯ ПОЛОСА</span></div><div class="mode-stats"><div><small>ЛИГА</small><b>'+LEAGUES[l][0]+'</b></div><div><small>ПОБЕДЫ</small><b>'+S.wins+'</b></div><div><small>ЗАЕЗДЫ</small><b>'+S.races+'</b></div></div><div class="league-progress"><div class="row"><b>ПРОГРЕСС ЛИГИ</b><span>'+(nx?S.cups+' / '+nx[1]:'МАКСИМУМ')+'</span></div><div class="bar"><i style="width:'+(nx?Math.max(0,Math.min(100,(S.cups-LEAGUES[l][1])/(nx[1]-LEAGUES[l][1])*100)):100)+'%"></i></div></div></section>'+
+ (b?'<section class="boss-panel"><div><span class="tag red">BOSS '+(S.boss+1)+'/'+BOSSES.length+'</span><h3>'+b[0]+'</h3><p>'+car(b[1]).n+' · '+b[2]+' л.с. · награда '+money(b[4])+'</p></div><button class="btn red" data-a="boss">ВЫЗОВ ↗</button></section>':'<div class="card">👑 Все боссы побеждены</div>')+
+ fuelCard()+'<button class="big drag-start" data-a="go">⚡ ВЫЙТИ НА СТАРТ <span>ПРИЗ ОТ '+money(reward())+'</span></button>'}
 function vMode(st){const c=car(S.cur);
  if(c.moto!==st){const list=Object.keys(S.own).filter(k=>car(k).moto===st);
-  return `<div class="card"><h3>${st?'Стант только для мототехники':'Дрифт только для машин'}</h3><p class="mut">Выберите из своих:</p><div class="row wrap">${list.map(k=>`<button class="btn acc" data-a="pick" data-v="${k}">${car(k).n}</button>`).join('')}</div></div>`}
- if(st)return hero()+`<div class="card"><h3>🏍 Стант · 40 секунд</h3><p class="mut">Газ поднимает переднее колесо, тормоз опускает. Жёлтая зона 45–75° даёт ×4 очков. Тормоз на ровном колесе делает стоппи. Выше 95° — падение.</p><p class="mut" style="margin-top:6px">Кнопка «Трюк» при угле 30–80° включает случайный трюк: ${TRICKS.map(t=>t.n).join(', ')}.</p><p style="margin-top:8px">Рекорд: <b>${S.bestS}</b></p></div>${fuelCard()}<button class="big" data-a="stunt">НАЧАТЬ СТАНТ</button>`;
- return hero()+`<div class="card"><h3>💨 Дрифт · выберите заезд</h3><p class="mut"><b>Гонка:</b> 2 круга против соперника, стоит 1 топливо, есть приз. Длинный занос даёт ускорение на выходе.</p><p class="mut" style="margin-top:6px"><b>Свободный заезд:</b> площадка с конусами, без таймера, топлива и приза.</p><p class="mut" style="margin-top:6px">Всего две кнопки: ◀ и ▶. Газ автоматический. Короткое нажатие подруливает, удержание пускает в занос.</p><p style="margin-top:8px">Рекорд гонки: <b>${S.bestD}</b></p></div>
- ${fuelCard()}<button class="big" data-a="driftRace">🏁 ГОНКА · приз от ${money(reward())}</button><button class="big alt" data-a="driftFree">🛞 СВОБОДНЫЙ ЗАЕЗД</button>`}
+  return '<section class="mode-panel select-panel"><div class="mode-eyebrow">ВЫБОР ТЕХНИКИ</div><div class="mode-title">'+(st?'МОТО':'АВТО')+' <em>GARAGE</em></div><p class="mode-copy">'+(st?'Для станта нужен мотоцикл. Выбери технику:':'Для дрифта нужна машина. Выбери автомобиль:')+'</p><div class="vehicle-select">'+list.map(k=>'<button class="vehicle-select-item '+(k===S.cur?'selected':'')+'" data-a="pick" data-v="'+k+'"><span>'+vSVG(car(k),skin(k),false)+'</span><b>'+car(k).n+'</b><small>'+car(k).hp+' л.с.</small></button>').join('')+'</div></section>'+fuelCard()}
+ if(st)return hero()+'<section class="mode-panel stunt-panel"><div class="mode-eyebrow"><span class="mode-dot stunt-dot"></span> BIKE CONTROL · TRICK SESSION</div><div class="mode-title">СТАНТ <em>SHOW</em></div><p class="mode-copy">Подними переднее колесо, удержи баланс и выполняй трюки в воздухе. Не теряй контроль — падение обнуляет часть очков.</p><div class="stunt-preview"><div class="stunt-ring">✦</div><div><b>45–75°</b><small>ЗОНА МАКСИМАЛЬНЫХ ОЧКОВ</small></div><div><b>×4</b><small>МНОЖИТЕЛЬ</small></div></div><div class="trick-chips">'+TRICKS.map(t=>'<span>'+t.n+'</span>').join('')+'</div><div class="mode-stats"><div><small>РЕКОРД</small><b>'+S.bestS+'</b></div><div><small>ВРЕМЯ</small><b>40 сек</b></div><div><small>ТРЮКИ</small><b>'+TRICKS.length+'</b></div></div></section>'+fuelCard()+'<button class="big stunt-start" data-a="stunt">🏍 НАЧАТЬ ЗАЕЗД</button>';
+ return hero()+'<section class="mode-panel drift-panel"><div class="mode-eyebrow"><span class="mode-dot drift-dot"></span> SLIDE CONTROL · NIGHT TRACK</div><div class="mode-title">ДРИФТ <em>ZONE</em></div><p class="mode-copy">Лови угол, держи траекторию и собирай длинные связки. Чем чище занос — тем выше результат.</p><div class="drift-track"><div class="drift-track-line"></div><div class="drift-smoke"></div><b>DRIFT AREA 09</b><small>WET ASPHALT · NIGHT SESSION</small></div><div class="mode-stats"><div><small>РЕКОРД</small><b>'+S.bestD+'</b></div><div><small>ФОРМАТ</small><b>2 КРУГА</b></div><div><small>УПРАВЛЕНИЕ</small><b>◀ ▶</b></div></div><div class="mode-choice"><div><b>🏁 ГОНКА</b><small>Соперник · приз · топливо</small><button class="big" data-a="driftRace">ВЫБРАТЬ ГОНКУ</button></div><div><b>🛞 СВОБОДНЫЙ ЗАЕЗД</b><small>Площадка · конусы · без таймера</small><button class="big alt" data-a="driftFree">СВОБОДНЫЙ РЕЖИМ</button></div></div></section>'+fuelCard()}
 function vGarage(){const id=S.cur,c=car(id),s=stats(),o=S.own[id];
  return hero()+`<div class="card"><div class="mut">Мощность ${s.hp} л.с.</div><div class="bar"><i style="width:${Math.min(100,c.moto?s.hp:s.hp/15)}%"></i></div><div class="mut">Макс. скорость ${s.v} км/ч</div><div class="bar"><i style="width:${s.v/4.8}%"></i></div></div>
  <div class="card"><h3>Покраска · $150</h3><div class="row wrap">${PAINT.map(p=>`<button class="sw ${o.paint===p?'on':''}" style="background:${p}" data-a="paint" data-v="${p}" aria-label="Цвет"></button>`).join('')}</div>
@@ -942,6 +1001,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=18"></script>
+<script src="mp.js?v=19"></script>
 </body>
 </html>
