@@ -118,7 +118,11 @@ setInterval(publishPresence,30000);
 
 function players(){
  return db.ref('players').get().then(s=>{
-  const l=[];s.forEach(c=>l.push(Object.assign({},c.val(),{id:c.key})));
+  const data=s.val()||{};
+  const l=Object.keys(data).map(id=>{
+   const value=data[id],p=value&&typeof value==='object'?value:{};
+   return Object.assign({},p,{id:id,n:p.n||('Игрок '+id)});
+  });
   l.sort((a,b)=>num(b.cups)-num(a.cups));
   return l;
  });
@@ -129,8 +133,8 @@ function loadTop(){
  publish();
  players().then(l=>{
   if(!$('topBox'))return;
-  const uniq=l;
-  $('topBox').innerHTML=(uniq.slice(0,50).map((p,i)=>`<div class="row" style="padding:10px 6px;${p.id===playerKey()?'color:#e4ff1a':''}"><b>${i+1}. ${esc(p.n)}</b><b>🏆 ${num(p.cups)}</b></div><div class="mut" style="padding:0 6px">побед ${num(p.wins)} · дрифт ${num(p.bestD)} · стант ${num(p.bestS)}</div>`).join(''))||'Пока никого нет';
+  const allPlayers=l;
+  $('topBox').innerHTML=(allPlayers.map((p,i)=>`<div class="row" style="padding:10px 6px;${p.id===playerKey()?'color:#e4ff1a':''}"><b>${i+1}. ${esc(p.n)}</b><b>🏆 ${num(p.cups)}</b></div><div class="mut" style="padding:0 6px">ID: ${esc(p.id)} · побед ${num(p.wins)} · дрифт ${num(p.bestD)} · стант ${num(p.bestS)}</div>`).join(''))||'Пока никого нет';
  }).catch(()=>{if($('topBox'))$('topBox').textContent='Не удалось загрузить топ'});
 }
 vTop=()=>{setTimeout(loadTop,0);return '<div class="card" id="topBox">Загрузка…</div>'};
@@ -306,12 +310,12 @@ function panel(){
 function list(){
  Promise.all([players(),db.ref('ban').get()]).then(([l,s])=>{
   const bans=s.val()||{},box=$('aList');if(!box)return;
-  const uniq=l.slice();
-  Object.keys(bans).forEach(id=>{if(!uniq.some(p=>p.id===id))uniq.push({id:id,n:'Забанен '+id.slice(0,6),cups:0})});
-  box.innerHTML=uniq.map((p,i)=>`<div style="padding:8px 0;border-top:1px solid #27304a"><b>${esc(p.n)}</b> <span class="mut">🏆 ${num(p.cups)}</span>
+  const allPlayers=l.slice();
+  Object.keys(bans).forEach(id=>{if(!allPlayers.some(p=>p.id===id))allPlayers.push({id:id,n:'Забанен '+id.slice(0,6),cups:0})});
+  box.innerHTML=allPlayers.map((p,i)=>`<div style="padding:8px 0;border-top:1px solid #27304a"><b>${esc(p.n)}</b> <span class="mut">ID: ${esc(p.id)} · 🏆 ${num(p.cups)}</span>
    <div class="row wrap"><button class="btn" data-i="${i}" data-do="cash">+$10 000</button><button class="btn" data-i="${i}" data-do="fuel">⛽</button><button class="btn" data-i="${i}" data-do="cups">+100 🏆</button><button class="btn" data-i="${i}" data-do="reset">Обнулить аккаунт</button><button class="btn red" data-i="${i}" data-do="ban">${bans[p.id]?'Разбанить':'Бан'}</button></div></div>`).join('')||'Никого нет';
   box.querySelectorAll('[data-do]').forEach(el=>el.onclick=()=>{
-   const id=uniq[el.dataset.i].id,a=el.dataset.do;
+   const id=allPlayers[el.dataset.i].id,a=el.dataset.do;
    if(a==='cash')gift(id,{cash:firebase.database.ServerValue.increment(10000)});
    if(a==='fuel')gift(id,{fuel:true});
    if(a==='cups')gift(id,{cups:firebase.database.ServerValue.increment(100)});
