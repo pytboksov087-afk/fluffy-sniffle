@@ -114,6 +114,7 @@ function publish(){
  if(uid&&playerKey()!==uid)db.ref('players/'+uid).remove().catch(()=>{});
 }
 setInterval(publish,5000);
+setInterval(publishPresence,30000);
 
 function players(){
  return db.ref('players').get().then(s=>{
@@ -437,7 +438,7 @@ const oldRenderFinal=render;
 render=function(){
  oldRenderFinal();
  // Ежедневная награда
- const today=new Date().toISOString().slice(0,10);
+ const today=dayKey();
  if(S.lastDaily!==today&&!$('dailyBtn')){
   const main=$('main');if(main){
    const btn=document.createElement('button');
