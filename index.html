@@ -458,7 +458,11 @@ mclaren:[454,95,267,34,.8,1,'0,36 4,88,8 26,96,14 90,98,30 180,118,60 240,120,50
 sf90:[471,105,265,35,.82,2,'0,34 0,92,6 16,100,5 100,100,14 190,118,50 240,119,40 285,108,25 330,84,18 420,70,40 471,44,14 456,22','158,96 198,113 240,115 298,97 312,86','160,312','l,60,32','o,84','m s99','20,66 150,76 200,40|310,66 455,42'],
 chiron:[454,90,271,36,.8,1,'0,34 0,92,20 30,104,24 90,106,30 185,120,60 240,121,55 295,106,35 330,86,25 405,74,45 454,46,22 440,26','188,99 212,114 245,115 285,103 308,86 230,85','180,318','l,56,28','l,88','B s106','330,70 440,44']};
 
-SHAPE.e63=SHAPE.m5; SHAPE.banana=SHAPE.chiron;
+SHAPE.e63=SHAPE.m5;
+SHAPE.banana=[500,105,285,32,.72,1,
+ '0,32 10,68,8 55,105,18 125,137,28 215,154,38 300,148,34 380,118,26 450,72,18 490,38,8 500,30,3',
+ '190,130 215,148 285,144 315,124',
+ '225,108','o,72,10','v,78','','8,66 125,116 215,136 300,130 490,36'];
 
 // ===== Мототехника: у каждой модели свой пластик =====
 // [зад x, перед x, зад R, перед R, диск, грунтозацепы, седло x,y, руль x,y, подножка x,y, мотор, цвет вилки, кузов]
@@ -588,6 +592,32 @@ function wheel(x,y,r,k,st,knob){
  <circle cx="${x}" cy="${y}" r="${R*.58}" fill="none" stroke="#aeb5c0" stroke-opacity=".48" stroke-width="${Math.max(1,R*.035)}"/><circle cx="${x-R*.55}" cy="${y}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><circle cx="${x+R*.55}" cy="${y}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><circle cx="${x}" cy="${y-R*.55}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><circle cx="${x}" cy="${y+R*.55}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><g class="wh"><circle cx="${x}" cy="${y}" r="${R*.95}" fill="none" stroke="${col}" stroke-width="${Math.max(2,R*.11)}"/>${inner}<circle cx="${x}" cy="${y}" r="${R*.18}" fill="${CH}"/></g>`}
 
 function carSVG(c,o,police){
+ if(c.id==='banana'){
+  const tint=o.tint||0;
+  const glass=tint>=3?'#101722':tint===2?'#25364a':tint===1?'#60758a':'url(#gl)';
+  const wheelSide=(cx)=>`<circle cx="${cx}" cy="132" r="29" fill="#08090d" stroke="#353b48" stroke-width="3"/><circle cx="${cx}" cy="132" r="19" fill="#aeb6c4" stroke="#252b36" stroke-width="3"/><circle cx="${cx}" cy="132" r="6" fill="#343b49"/><path d="M${cx} 114v36M${cx-18} 132h36M${cx-13} 119l26 26M${cx+13} 119l-26 26" stroke="#555f70" stroke-width="3"/>`;
+  return `<svg class="veh" viewBox="0 0 400 180" role="img" aria-label="Бананомобиль в форме большого жёлтого банана">
+   <defs><linearGradient id="bananaGold" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#fff47a"/><stop offset=".38" stop-color="#ffe52b"/><stop offset=".78" stop-color="#f4b900"/><stop offset="1" stop-color="#b87508"/></linearGradient></defs>
+   <ellipse cx="204" cy="151" rx="157" ry="12" fill="#000" opacity=".48"/>
+   ${wheelSide(124)}${wheelSide(286)}
+   <path d="M48 99C61 62 100 35 154 27C221 17 288 39 333 76C347 88 358 98 367 103C344 121 316 126 282 117C219 101 166 112 119 124C86 132 62 119 48 99Z" fill="url(#bananaGold)" stroke="#a96c08" stroke-width="3"/>
+   <path d="M52 96C75 65 113 44 159 38C221 29 278 48 322 82" fill="none" stroke="#fff9a6" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+   <path d="M48 99Q39 92 43 79Q48 68 59 65Q52 81 67 92Z" fill="#5c3812" stroke="#2d2418" stroke-width="2"/>
+   <path d="M357 98Q372 88 376 72Q383 67 389 72Q386 91 368 108Z" fill="#6c4215" stroke="#2d2418" stroke-width="2"/>
+   <path d="M371 78Q379 55 394 57Q388 68 389 76Q380 82 371 78Z" fill="#3c8d37" stroke="#1c4d26" stroke-width="2"/>
+   <path d="M166 42Q210 26 259 43Q278 51 292 69L275 88Q226 77 179 83L155 65Z" fill="#171f2d" stroke="#7b560c" stroke-width="4"/>
+   <path d="M176 45Q213 34 245 45L261 66Q222 59 183 70Z" fill="${glass}" stroke="#b9d8e8" stroke-width="2"/>
+   <path d="M215 41L220 75" stroke="#8494a6" stroke-width="2"/>
+   <path d="M62 100Q84 108 105 105" stroke="#fff8b2" stroke-width="3" fill="none" opacity=".7"/>
+   <ellipse cx="56" cy="100" rx="7" ry="5" fill="#fff5c8" stroke="#a66c08" stroke-width="2"/>
+   <path d="M337 104l15 5" stroke="#e52b31" stroke-width="6" stroke-linecap="round"/>
+   <path d="M183 91Q224 86 269 98" fill="none" stroke="#b97a08" stroke-width="2" opacity=".8"/>
+   <text x="222" y="108" font-size="12" font-weight="1000" text-anchor="middle" fill="#704300" stroke="#fff17a" stroke-width=".6">BANANA</text>
+   <text x="222" y="119" font-size="7" font-weight="900" text-anchor="middle" fill="#704300">20 000 HP</text>
+   ${o.lower>=4?'<path d="M153 145l-8 9 8 0-5 8M278 145l8 9-8 0 5 8" stroke="#ffb52e" stroke-width="2.4" fill="none"/>':''}
+   ${o.neon?`<ellipse cx="205" cy="148" rx="135" ry="7" fill="${o.neon}" opacity=".55"/>`:''}
+   </svg>`;
+ }
  const[L,ro,wb,R,rk,rim,prof,glass,doors,head,tail,flags,crease]=SHAPE[c.id];
  const k=.78,X=x=>200+(x-L/2)*k,Y=h=>131-h*k,paint=o.paint;
  const fl=flags.split(' '),has=f=>fl.includes(f),num=f=>{const q=fl.find(s=>s[0]===f&&s.length>1);return q?+q.slice(1):0};
@@ -1164,6 +1194,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=27"></script>
+<script src="mp.js?v=28"></script>
 </body>
 </html>
