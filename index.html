@@ -772,15 +772,10 @@ function fuelMapAggressive(draft){
  return draft[3]>=68&&draft[4]>=72&&high-low>=18;
 }
 function fuelMapCard(){
- const c=car(S.cur),o=S.own[S.cur],draft=Array.isArray(o.mapDraft)?o.mapDraft:[50,50,50,50,50];
- const labels=['Низкие','Средние','Рабочие','Высокие','Пик'];
+ const o=S.own[S.cur];
  return `<div class="card"><h3>Топливная карта · ручной эквалайзер</h3>
- <div class="mut">Настрой пять диапазонов оборотов самостоятельно. Подходящую кривую нужно найти экспериментально — эталон скрыт.</div>
- <div class="fuel-graph">${draft.map((v,i)=>`<div class="fuel-col"><div class="fuel-bars"><b id="fuelCur${i}" style="height:${v}%"></b></div><small>${i+1}</small></div>`).join('')}</div>
- <div class="fuel-legend"><span>Твоя настройка</span></div>
- ${labels.map((n,i)=>`<div class="fuel-control"><label>${n}</label><input class="fuel-range" type="range" min="0" max="100" step="1" value="${draft[i]}" data-fuel-slider="${i}"><output id="fuelVal${i}">${draft[i]}%</output></div>`).join('')}
- 
- <button class="btn acc" data-a="fuelopen">Оплатить попытку · $10 000</button>
+ <div class="mut" style="margin:8px 0 12px">Эквалайзер откроется после нажатия кнопки. Настрой карту вслепую — $10 000 спишутся только после нажатия «Завершить».</div>
+ <button class="btn acc" style="width:100%" data-a="fuelopen">Оплатить попытку · $10 000</button>
  ${o.map? `<div class="mut" style="margin-top:9px">Последняя применённая карта: ${o.map.label||'сохранена'}</div>`:''}</div>`;
 }
 function openFuelTune(){
@@ -1297,6 +1292,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=33"></script>
+<script src="mp.js?v=34"></script>
 </body>
 </html>
