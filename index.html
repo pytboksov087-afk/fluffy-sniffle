@@ -1275,10 +1275,10 @@ document.addEventListener('input',e=>{
  if(modalVal)modalVal.textContent=v+'%';if(modalBar)modalBar.style.height=v+'%';
 });
 document.addEventListener('change',e=>{if(e.target.closest('[data-fuel-slider]'))save()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a="fuelopen"]');if(!b||b.disabled)return;e.preventDefault();e.stopImmediatePropagation();try{openFuelTune()}catch(err){console.error('Fuel tuner open failed:',err);toast('Не удалось открыть настройку. Попробуй ещё раз.')}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
- ACT[a](b.dataset.v);save();
- if(a==='chase')return drawChase();
- if(!R&&!P)render()});
+ if(typeof ACT[a]!=='function')return;
+ try{ACT[a](b.dataset.v);save();if(a==='chase')return drawChase();if(!R&&!P)render()}catch(err){console.error('Action failed:',a,err);toast('Ошибка действия: '+a)}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ===== Таймеры =====
@@ -1292,6 +1292,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=34"></script>
+<script src="mp.js?v=35"></script>
 </body>
 </html>
