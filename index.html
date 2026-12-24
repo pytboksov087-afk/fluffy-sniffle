@@ -779,19 +779,34 @@ function fuelMapCard(){
  ${o.map? `<div class="mut" style="margin-top:9px">Последняя применённая карта: ${o.map.label||'сохранена'}</div>`:''}</div>`;
 }
 function openFuelTune(){
- const c=car(S.cur),o=S.own[S.cur],draft=Array.isArray(o.mapDraft)?o.mapDraft:[50,50,50,50,50];
- $('modal').innerHTML=`<div class="card fuel-modal-card">
+ const modalEl=$('modal');
+ if(!modalEl)throw new Error('Не найдено окно настройки');
+ if(!S.own||typeof S.own!=='object')S.own={};
+ let id=S.cur,c=car(id);
+ if(!c){
+  id=Object.keys(S.own).find(k=>car(k));
+  if(!id){id='v1';S.own.v1={up:{},paint:'#b5172f'}}
+  S.cur=id;c=car(id);
+ }
+ if(!S.own[id]||typeof S.own[id]!=='object')S.own[id]={up:{},paint:c.col};
+ const o=S.own[id];
+ const raw=Array.isArray(o.mapDraft)?o.mapDraft:[50,50,50,50,50];
+ const draft=Array.from({length:5},(_,i)=>{
+  const n=Number(raw[i]);
+  return Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):50;
+ });
+ o.mapDraft=draft.slice();
+ modalEl.innerHTML=`<div class="card fuel-modal-card">
  <div class="mode-eyebrow"><span class="mode-dot"></span> ENGINE CONTROL · ${esc(c.n)}</div>
  <h2 style="margin:10px 0 6px">Настройка топливной карты</h2>
  <p class="mut">Подбери рабочую кривую. Идеальный профиль скрыт. Деньги спишутся только после завершения.</p>
  <div class="fuel-graph">${draft.map((v,i)=>`<div class="fuel-col"><div class="fuel-bars"><b id="fuelModalCur${i}" style="height:${v}%"></b></div><small>${i+1}</small></div>`).join('')}</div>
  <div class="fuel-control-labels" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;color:#aab2c7;font-size:9px"><span>Низкие</span><span>Средние</span><span>Рабочие</span><span>Высокие</span><span>Пик</span></div>
  ${draft.map((v,i)=>`<div class="fuel-control"><label>${i+1}</label><input class="fuel-range" type="range" min="0" max="100" step="1" value="${v}" data-fuel-slider="${i}"><output id="fuelModalVal${i}">${v}%</output></div>`).join('')}
- 
  <button class="big" data-a="fuelFinish" style="margin:12px 0 0">Завершить · списать $10 000</button>
  <button class="btn" data-a="close" style="width:100%">Отмена</button>
  </div>`;
- $('modal').style.display='flex';
+ modalEl.style.display='flex';
 }function vGarage(){const id=S.cur,c=car(id),s=stats(),o=S.own[id];
  return hero()+`<div class="card"><div class="mut">Мощность ${s.hp} л.с.</div><div class="bar"><i style="width:${Math.min(100,c.moto?s.hp:s.hp/15)}%"></i></div><div class="mut">Макс. скорость ${s.v} км/ч</div><div class="bar"><i style="width:${s.v/4.8}%"></i></div></div>
  <div class="card"><h3>Покраска · $150</h3><div class="row wrap">${PAINT.map(p=>`<button class="sw ${o.paint===p?'on':''}" style="background:${p}" data-a="paint" data-v="${p}" aria-label="Цвет"></button>`).join('')}</div>
@@ -1275,7 +1290,7 @@ document.addEventListener('input',e=>{
  if(modalVal)modalVal.textContent=v+'%';if(modalBar)modalBar.style.height=v+'%';
 });
 document.addEventListener('change',e=>{if(e.target.closest('[data-fuel-slider]'))save()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a="fuelopen"]');if(!b||b.disabled)return;e.preventDefault();e.stopImmediatePropagation();try{openFuelTune()}catch(err){console.error('Fuel tuner open failed:',err);toast('Не удалось открыть настройку. Попробуй ещё раз.')}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a="fuelopen"]');if(!b||b.disabled)return;e.preventDefault();e.stopImmediatePropagation();try{openFuelTune()}catch(err){console.error('Fuel tuner open failed:',err);toast('Ошибка настройки: '+String(err&&err.message||err).slice(0,90))}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
  if(typeof ACT[a]!=='function')return;
  try{ACT[a](b.dataset.v);save();if(a==='chase')return drawChase();if(!R&&!P)render()}catch(err){console.error('Action failed:',a,err);toast('Ошибка действия: '+a)}});
@@ -1292,6 +1307,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=35"></script>
+<script src="mp.js?v=36"></script>
 </body>
 </html>
