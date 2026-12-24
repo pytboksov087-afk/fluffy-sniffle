@@ -767,20 +767,24 @@ function fuelTuneCalc(c,draft){
  const gain=maxBonus*Math.pow(quality,2);
  return{ideal,quality,gain,percent:gain*100};
 }
+function fuelMapAggressive(draft){
+ const low=(draft[0]+draft[1])/2,high=(draft[3]+draft[4])/2;
+ return draft[3]>=68&&draft[4]>=72&&high-low>=18;
+}
 function fuelMapCard(){
- const c=car(S.cur),o=S.own[S.cur],draft=Array.isArray(o.mapDraft)?o.mapDraft:[50,50,50,50,50],t=fuelTuneCalc(c,draft);
+ const c=car(S.cur),o=S.own[S.cur],draft=Array.isArray(o.mapDraft)?o.mapDraft:[50,50,50,50,50];
  const labels=['Низкие','Средние','Рабочие','Высокие','Пик'];
  return `<div class="card"><h3>Топливная карта · ручной эквалайзер</h3>
  <div class="mut">Настрой пять диапазонов оборотов самостоятельно. Подходящую кривую нужно найти экспериментально — эталон скрыт.</div>
  <div class="fuel-graph">${draft.map((v,i)=>`<div class="fuel-col"><div class="fuel-bars"><b id="fuelCur${i}" style="height:${v}%"></b></div><small>${i+1}</small></div>`).join('')}</div>
  <div class="fuel-legend"><span>Твоя настройка</span></div>
  ${labels.map((n,i)=>`<div class="fuel-control"><label>${n}</label><input class="fuel-range" type="range" min="0" max="100" step="1" value="${draft[i]}" data-fuel-slider="${i}"><output id="fuelVal${i}">${draft[i]}%</output></div>`).join('')}
- <div class="fuel-summary"><span>Точность настройки: <b id="fuelQuality">${Math.round(t.quality*100)}%</b></span><span>Прирост: <b id="fuelGain">+${t.percent.toFixed(1)}%</b></span></div>
+ 
  <button class="btn acc" data-a="fuelopen">Оплатить попытку · $10 000</button>
  ${o.map? `<div class="mut" style="margin-top:9px">Последняя применённая карта: ${o.map.label||'сохранена'}</div>`:''}</div>`;
 }
 function openFuelTune(){
- const c=car(S.cur),o=S.own[S.cur],draft=Array.isArray(o.mapDraft)?o.mapDraft:[50,50,50,50,50],t=fuelTuneCalc(c,draft);
+ const c=car(S.cur),o=S.own[S.cur],draft=Array.isArray(o.mapDraft)?o.mapDraft:[50,50,50,50,50];
  $('modal').innerHTML=`<div class="card fuel-modal-card">
  <div class="mode-eyebrow"><span class="mode-dot"></span> ENGINE CONTROL · ${esc(c.n)}</div>
  <h2 style="margin:10px 0 6px">Настройка топливной карты</h2>
@@ -788,7 +792,7 @@ function openFuelTune(){
  <div class="fuel-graph">${draft.map((v,i)=>`<div class="fuel-col"><div class="fuel-bars"><b id="fuelModalCur${i}" style="height:${v}%"></b></div><small>${i+1}</small></div>`).join('')}</div>
  <div class="fuel-control-labels" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;color:#aab2c7;font-size:9px"><span>Низкие</span><span>Средние</span><span>Рабочие</span><span>Высокие</span><span>Пик</span></div>
  ${draft.map((v,i)=>`<div class="fuel-control"><label>${i+1}</label><input class="fuel-range" type="range" min="0" max="100" step="1" value="${v}" data-fuel-slider="${i}"><output id="fuelModalVal${i}">${v}%</output></div>`).join('')}
- <div class="fuel-summary"><span>Точность: <b id="fuelModalQuality">${Math.round(t.quality*100)}%</b></span><span>Прирост: <b id="fuelModalGain">+${t.percent.toFixed(1)}%</b></span></div>
+ 
  <button class="big" data-a="fuelFinish" style="margin:12px 0 0">Завершить · списать $10 000</button>
  <button class="btn" data-a="close" style="width:100%">Отмена</button>
  </div>`;
@@ -1212,6 +1216,7 @@ function startStunt(){const c=car(S.cur);if(!c.moto)return toast('Стант т�
 
 // ===== Кнопки драга =====
 function exhaustPop(){
+ const map=S.own[S.cur]&&S.own[S.cur].map;if(!map||!map.aggressive)return;
  const el=$('shiftPop');if(!el)return;
  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
  beep(105,.075,.075);setTimeout(()=>beep(58,.09,.045),35);
@@ -1248,7 +1253,14 @@ const ACT={
  kit:v=>{const o=S.own[S.cur];if(v==='stock'){o.kit='';return}if(o.kit===v){o.kit='';return}if(pay(v==='wide'?5000:2500))o.kit=v},
  motoKit:()=>{const o=S.own[S.cur];if(o.motoKit)o.motoKit=false;else if(pay(2000))o.motoKit=true},
  fuelopen:()=>openFuelTune(),
- fuelFinish:()=>{const o=S.own[S.cur],c=car(S.cur),draft=Array.isArray(o.mapDraft)?o.mapDraft:[50,50,50,50,50],t=fuelTuneCalc(c,draft);if(!pay(10000))return;o.map={hp:1+t.gain,v:1+t.gain*.14,accel:t.gain*.35,quality:t.quality,graph:draft.slice(),label:'Ручная карта: '+Math.round(t.quality*100)+'% совпадения, +'+t.percent.toFixed(1)+'% мощности'};closeModal();toast('Топливная карта применена')},
+ fuelFinish:()=>{
+  const o=S.own[S.cur],c=car(S.cur),draft=Array.isArray(o.mapDraft)?o.mapDraft:[50,50,50,50,50],t=fuelTuneCalc(c,draft),aggressive=fuelMapAggressive(draft);
+  if(!pay(10000))return;
+  o.map={hp:1+t.gain,v:1+t.gain*.14,accel:t.gain*.35,quality:t.quality,graph:draft.slice(),aggressive,label:'Результат: '+Math.round(t.quality*100)+'% совпадения, +'+t.percent.toFixed(1)+'% мощности'};
+  const bonus=Math.round(c.hp*t.gain);
+  $('modal').innerHTML='<div class="card fuel-modal-card"><h2>Попытка завершена</h2><p class="mut">Списано $10 000</p><div class="fuel-result"><b>Точность настройки: '+Math.round(t.quality*100)+'%</b><h2 style="font-size:30px;margin:12px 0">+'+t.percent.toFixed(1)+'% мощности</h2><p>Прирост: примерно '+bonus+' л.с.</p><p>'+(aggressive?'🔥 Агрессивная карта — отстрелы при переключении передач включены.':'Спокойная карта — отстрелов из выхлопа не будет.')+'</p></div><button class="big" data-a="close">Продолжить</button></div>';
+  toast('Топливная карта применена');$('modal').style.display='flex'
+ },
  neon:v=>{const o=S.own[S.cur],n=v||'';if((o.neon||'')!==n&&(!n||pay(500)))o.neon=n},
  wing:()=>{const o=S.own[S.cur];if(o.wing)o.wing=false;else if(pay(800))o.wing=true},
  up:v=>{const p=PARTS.find(x=>x[0]===v);if(lvl(v)<5&&pay(price(p))){S.own[S.cur].up[v]=lvl(v)+1;beep(660)}},
@@ -1262,14 +1274,10 @@ document.addEventListener('input',e=>{
  const i=+el.dataset.fuelSlider,v=+el.value,o=S.own[S.cur];
  if(!Array.isArray(o.mapDraft))o.mapDraft=[50,50,50,50,50];
  o.mapDraft[i]=v;
- const c=car(S.cur),t=fuelTuneCalc(c,o.mapDraft);
- const val=document.getElementById('fuelVal'+i),bar=document.getElementById('fuelCur'+i),q=document.getElementById('fuelQuality'),g=document.getElementById('fuelGain');
+ const val=document.getElementById('fuelVal'+i),bar=document.getElementById('fuelCur'+i);
  const modalVal=document.getElementById('fuelModalVal'+i),modalBar=document.getElementById('fuelModalCur'+i);
  if(val)val.textContent=v+'%';if(bar)bar.style.height=v+'%';
  if(modalVal)modalVal.textContent=v+'%';if(modalBar)modalBar.style.height=v+'%';
- if(q)q.textContent=Math.round(t.quality*100)+'%';if(g)g.textContent='+'+t.percent.toFixed(1)+'%';
- const mq=document.getElementById('fuelModalQuality'),mg=document.getElementById('fuelModalGain');
- if(mq)mq.textContent=Math.round(t.quality*100)+'%';if(mg)mg.textContent='+'+t.percent.toFixed(1)+'%';
 });
 document.addEventListener('change',e=>{if(e.target.closest('[data-fuel-slider]'))save()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
@@ -1289,6 +1297,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=32"></script>
+<script src="mp.js?v=33"></script>
 </body>
 </html>
