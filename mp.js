@@ -365,7 +365,7 @@ function enterRoom(ref,role,code){
   <button class="btn" id="copyCode" type="button" style="width:100%;margin-top:8px">📋 Скопировать код</button>
   <div class="row" style="margin-top:14px"><button class="btn" id="roomLeave" type="button" style="flex:1">Выйти</button></div>`);
  $('copyCode').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('Код скопирован'));else toast('Код: '+code)};
- $('roomLeave').onclick=()=>{ref.child('p/'+role).update({gone:true}).catch(()=>{});ref.remove().catch(()=>{});hide()};
+ $('roomLeave').onclick=()=>{ref.child('p/'+role).update({gone:true}).catch(()=>{});hide();setTimeout(()=>ref.remove().catch(()=>{}),30000)};
  const other=role==='a'?'b':'a';
  ref.child('p/'+other).on('value',s=>{
   const v=s.val();
