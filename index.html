@@ -600,6 +600,7 @@ function carSVG(c,o,police){
    <defs><linearGradient id="bananaGold" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#fff47a"/><stop offset=".38" stop-color="#ffe52b"/><stop offset=".78" stop-color="#f4b900"/><stop offset="1" stop-color="#b87508"/></linearGradient></defs>
    <ellipse cx="204" cy="151" rx="157" ry="12" fill="#000" opacity=".48"/>
    ${wheelSide(124)}${wheelSide(286)}
+   <g transform="translate(0 '+Math.min(12,(o.lower||0)*2.4)+')">
    <path d="M48 99C61 62 100 35 154 27C221 17 288 39 333 76C347 88 358 98 367 103C344 121 316 126 282 117C219 101 166 112 119 124C86 132 62 119 48 99Z" fill="url(#bananaGold)" stroke="#a96c08" stroke-width="3"/>
    <path d="M52 96C75 65 113 44 159 38C221 29 278 48 322 82" fill="none" stroke="#fff9a6" stroke-width="8" stroke-linecap="round" opacity=".7"/>
    <path d="M48 99Q39 92 43 79Q48 68 59 65Q52 81 67 92Z" fill="#5c3812" stroke="#2d2418" stroke-width="2"/>
@@ -616,10 +617,11 @@ function carSVG(c,o,police){
    <text x="222" y="119" font-size="7" font-weight="900" text-anchor="middle" fill="#704300">20 000 HP</text>
    ${o.lower>=4?'<path d="M153 145l-8 9 8 0-5 8M278 145l8 9-8 0 5 8" stroke="#ffb52e" stroke-width="2.4" fill="none"/>':''}
    ${o.neon?`<ellipse cx="205" cy="148" rx="135" ry="7" fill="${o.neon}" opacity=".55"/>`:''}
+   </g>
    </svg>`;
  }
  const[L,ro,wb,R,rk,rim,prof,glass,doors,head,tail,flags,crease]=SHAPE[c.id];
- const k=.78,X=x=>200+(x-L/2)*k,Y=h=>131-h*k,paint=o.paint;
+ const k=.78,drop=Math.min(11,(o.lower||0)*2.2),X=x=>200+(x-L/2)*k,Y=h=>131-h*k+drop,YW=h=>131-h*k,paint=o.paint;
  const fl=flags.split(' '),has=f=>fl.includes(f),num=f=>{const q=fl.find(s=>s[0]===f&&s.length>1);return q?+q.slice(1):0};
  const line=s=>s.split(' ').map((q,i)=>{const[x,h]=q.split(',');return(i?'L':'M')+X(+x)+' '+Y(+h)}).join('');
  const P=pts(prof),sill=P[0][1],a=R+4,rw=ro,fw=ro+wb;
@@ -663,14 +665,14 @@ function carSVG(c,o,police){
  const lx=X((gMin+gMax)/2);
  const vt=Math.min(0,Y(Math.max(top,wing+24))-12);
  return `<svg class="veh" viewBox="0 ${vt} 400 ${146-vt}">${shadowSVG(200,131,L*k/2,[[X(rw),R*k*1.1],[X(fw),R*k*1.1]])}
- ${o.neon?`<ellipse cx="200" cy="130" rx="${L*k/2.2}" ry="9" fill="${o.neon}" opacity=".45"/>`:''}${o.lower>=4?`<path d="M${X(rw+22)} 136l-10 8 8 0-5 8M${X(fw-10)} 136l8 7-7 1 4 7" stroke="#ffb52e" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:''}
- <circle cx="${X(rw)}" cy="${Y(R)}" r="${a*k}" fill="#030304"/><circle cx="${X(fw)}" cy="${Y(R)}" r="${a*k}" fill="#030304"/>
+ ${o.neon?`<ellipse cx="200" cy="130" rx="${L*k/2.2}" ry="9" fill="${o.neon}" opacity=".45"/>`:''}${o.lower>=4?`<path d="M${X(rw+22)} ${136+Math.min(drop,4)}l-10 8 8 0-5 8M${X(fw-10)} ${136+Math.min(drop,4)}l8 7-7 1 4 7" stroke="#ffb52e" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:''}
+ <circle cx="${X(rw)}" cy="${YW(R)}" r="${a*k}" fill="#030304"/><circle cx="${X(fw)}" cy="${YW(R)}" r="${a*k}" fill="#030304"/>
  <path d="${body}" fill="${paint}"/><path d="${body}" fill="url(#sh)" stroke="#000" stroke-opacity=".7" stroke-width="1.2"/>
  ${win}<path d="${seams}" stroke="#000" stroke-opacity=".55" stroke-width="1.3" fill="none"/>${two}${creases}${handles}
  ${P_(`M${X(gMax-18)} ${Y(belt+1)}q3 ${-13*k} 17 ${-9*k}l1 ${11*k}z`,paint,'#000',1)}
  ${bumpers}${o.kit==='lip'?P_(`M${X(0)} ${Y(sill+8)}L${X(34)} ${Y(sill+12)}L${X(70)} ${Y(sill+6)}Z`,'#151820',CH,2):''}${o.kit==='wide'?P_(`M${X(rw-a-12)} ${Y(R+5)}L${X(rw-a-22)} ${Y(R-4)}M${X(fw+a+12)} ${Y(R+5)}L${X(fw+a+22)} ${Y(R-4)}`,'',CH,5):''}${HL}${TL}${x}
  ${police?`<rect x="${lx-18}" y="${Y(top)-8}" width="18" height="8" fill="#f23"/><rect x="${lx}" y="${Y(top)-8}" width="18" height="8" fill="#36f"/>`+P_(`M${X(rw+a)} ${Y(55)}H${X(fw-a)}`,'','#fff',8):''}
- ${arch(rw)}${arch(fw)}${wheel(X(rw),Y(R),R*k,rk,o.rim??rim)}${wheel(X(fw),Y(R),R*k,rk,o.rim??rim)}${o.motoKit?`<path d="M${bx-12} ${by-18}Q${bx+4} ${by-54} ${bx+34} ${by-48}L${bx+20} ${by-12}Z" fill="#273342" fill-opacity=".72" stroke="${CH}" stroke-width="2"/><path d="M${fx+8} ${fy-4}L${fx+30} ${fy+2}" stroke="#c6ccd6" stroke-width="5"/>`:''}${o.map&&o.map.flames?`<path d="M28 148q-22-12-5-23q-2 14 14 13q-4 9-9 10" fill="#ff7a18"/><path d="M22 149q-9-8-2-15" stroke="#ffe56b" stroke-width="3" fill="none"/>`:''}</svg>`}
+ ${arch(rw)}${arch(fw)}${wheel(X(rw),YW(R),R*k,rk,o.rim??rim)}${wheel(X(fw),YW(R),R*k,rk,o.rim??rim)}${o.motoKit?`<path d="M${bx-12} ${by-18}Q${bx+4} ${by-54} ${bx+34} ${by-48}L${bx+20} ${by-12}Z" fill="#273342" fill-opacity=".72" stroke="${CH}" stroke-width="2"/><path d="M${fx+8} ${fy-4}L${fx+30} ${fy+2}" stroke="#c6ccd6" stroke-width="5"/>`:''}${o.map&&o.map.flames?`<path d="M28 148q-22-12-5-23q-2 14 14 13q-4 9-9 10" fill="#ff7a18"/><path d="M22 149q-9-8-2-15" stroke="#ffe56b" stroke-width="3" fill="none"/>`:''}</svg>`}
 
 BIKE.mt07=BIKE.regul; BIKE.panigale=BIKE.ktm; BIKE.s1000rr=BIKE.wr;
 
@@ -1194,6 +1196,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=28"></script>
+<script src="mp.js?v=29"></script>
 </body>
 </html>
