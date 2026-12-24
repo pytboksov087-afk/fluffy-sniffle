@@ -76,6 +76,45 @@ input[type=text]{width:100%;min-width:0;background:#090b11;border:1px solid #333
 #road2{position:relative;height:190px;overflow:hidden;border-radius:18px;border:1px solid #5b2031;background:linear-gradient(#0b0e1c 72%,#222633 72%);margin-bottom:12px}
 #road2 .p{position:absolute;bottom:14px;width:40%}
 @media(max-height:650px){#tach{height:110px}.ctrl button{height:60px}.ctrl.two button{height:80px}}
+
+/* ===== NIGHT QUARTER: cinematic garage redesign ===== */
+html,body{background:#05060a}
+#app{background:radial-gradient(ellipse at 50% 0%,#1a1730 0%,#090b13 42%,#05060a 100%);box-shadow:0 0 60px #000}
+header{background:linear-gradient(110deg,#111522ee,#090b13ee);border-bottom:1px solid #34354c;padding:12px 13px;backdrop-filter:blur(16px)}
+header h1{font-size:15px;letter-spacing:.35px}
+.chip{background:linear-gradient(145deg,#25283a,#111522);border:1px solid #41435b;border-radius:13px;box-shadow:inset 0 1px #ffffff18,0 5px 16px #0008}
+main{padding:10px 12px 18px}
+.card{background:linear-gradient(145deg,rgba(26,31,48,.94),rgba(8,11,20,.96));border:1px solid #45435c;border-radius:19px;box-shadow:0 10px 28px #0008,inset 0 1px #ffffff12;backdrop-filter:blur(12px)}
+h2,h3{letter-spacing:.15px}
+.mut{color:#a6abc0}
+.tabs{background:#0d101a;border:1px solid #36384e;box-shadow:inset 0 1px #ffffff0b}
+.tabs .on{background:linear-gradient(120deg,#d94cff,#8129c9);color:#fff;box-shadow:0 0 20px #c13dff70}
+.btn{background:linear-gradient(145deg,#292e42,#111522);border:1px solid #54536d;border-radius:13px;box-shadow:inset 0 1px #ffffff22,0 5px 12px #0006}
+.acc,.big{background:linear-gradient(115deg,#db4cff,#8429d0);border:1px solid #ed9bff;color:#fff;box-shadow:0 0 22px #bb38ff55,inset 0 1px #ffffff66}
+.big{border-radius:16px;text-transform:uppercase;letter-spacing:.5px}
+.big.alt{background:linear-gradient(115deg,#31baff,#1552a8);border-color:#85dcff;color:#fff;box-shadow:0 0 22px #168cff55}
+.tag{background:linear-gradient(120deg,#ffc65b,#a96b12);color:#211405;border:1px solid #ffe0a0}
+.bar{background:#292c3c;border:1px solid #45475e;height:9px}
+.bar i{background:linear-gradient(90deg,#d84cff,#6f9dff);box-shadow:0 0 10px #bd42ff}
+nav{background:linear-gradient(180deg,#111522,#080a11);border-top:1px solid #38384f;padding-top:9px}
+nav button{color:#8289a3}
+nav button.on{color:#e9a1ff;text-shadow:0 0 14px #c84cff}
+nav button.on i{filter:drop-shadow(0 0 7px #c84cff)}
+.garage-hero{position:relative;isolation:isolate;min-height:320px;margin:2px 0 14px;padding:210px 15px 16px;border-radius:23px;overflow:hidden;border:1px solid #8a56a8;background-image:linear-gradient(0deg,#070811 0%,rgba(7,8,17,.92) 12%,rgba(7,8,17,.12) 58%,rgba(7,8,17,.08) 100%),linear-gradient(90deg,rgba(4,6,12,.2),transparent 55%),url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1100&q=85');background-size:cover;background-position:center 55%;box-shadow:0 12px 35px #000b,0 0 24px #a92cff22}
+.garage-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 30%,#d84cff22 62%,transparent 80%);pointer-events:none}
+.garage-hero .garage-name{font-size:24px;font-weight:950;text-shadow:0 3px 14px #000;letter-spacing:.2px}
+.garage-hero .garage-meta{margin-top:5px;color:#e2d9ed;font-weight:800;text-shadow:0 2px 8px #000}
+.garage-hero .garage-kicker{display:inline-flex;padding:5px 9px;border-radius:8px;background:#a72be5cc;border:1px solid #e8a4ff;color:#fff;font-size:10px;font-weight:950;letter-spacing:1px;margin-bottom:8px}
+.garage-hero .garage-car{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.garage-hero .garage-stats{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.garage-hero .garage-stats span{padding:6px 9px;border-radius:10px;background:#090c17c9;border:1px solid #ffffff35;font-size:12px;font-weight:800}
+.scene{background:linear-gradient(#080b19,#31234a 48%,#171b27 49%,#080a10);border-top:1px solid #514064}
+.city{opacity:.55;filter:blur(.3px)}
+#road2{background:linear-gradient(#10172b 0 55%,#343442 55% 57%,#11131b 57%);border:1px solid #5c4770;box-shadow:inset 0 0 30px #000}
+input[type=text]{background:#090b14;border-color:#45435c}
+.sw{box-shadow:0 3px 10px #0009}
+@media(max-height:700px){.garage-hero{min-height:270px;padding-top:170px}}
+
 </style>
 </head>
 <body>
@@ -425,7 +464,7 @@ function render(){
  if(page==='race')h=`<div class="tabs">${[['drag','ДРАГ'],['drift','ДРИФТ'],['stunt','СТАНТ'],['chase','ПОГОНЯ'],['trip','ВЫЛАЗКИ'],['top','🏆 ТОП']].map(t=>`<button data-a="tab" data-v="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`+{drag:vDrag,drift:()=>vMode(false),stunt:()=>vMode(true),chase:vChase,trip:vTrip,top:vTop}[tab]();
  else h={garage:vGarage,box:vBox,shop:vShop}[page]();
  $('main').innerHTML=h;tick();if(page==='race'&&tab==='chase')drawChase()}
-const hero=()=>`<div class="card">${vSVG(car(S.cur),skin(S.cur))}<div class="row"><h2>${car(S.cur).n}</h2><span class="tag">${cls(car(S.cur))}</span></div><div style="color:#2fe6ff;font-weight:800;margin-top:6px">⚡ ${stats().hp} л.с. · ${stats().v} км/ч</div></div>`;
+const hero=()=>`<section class="garage-hero"><div class="garage-kicker">NIGHT QUARTER · STREET RACING</div><div class="garage-car"><div><div class="garage-name">${car(S.cur).n}</div><div class="garage-meta">${cls(car(S.cur))} · твой автомобиль</div></div><span class="tag">ГАРАЖ</span></div><div class="garage-stats"><span>⚡ ${stats().hp} л.с.</span><span>🏁 ${stats().v} км/ч</span><span>🏆 ${S.cups} кубков</span></div></section>`;
 const fuelCard=()=>`<div class="card row"><b>⛽ Топливо ${S.fuel} / 12</b><button class="btn" data-a="fuel" ${S.fuel>=12?'disabled':''}>Полный бак $200</button></div>`;
 const reward=()=>180+tier(car(S.cur))*220+league()*100;
 function vDrag(){const l=league(),nx=LEAGUES[l+1],b=BOSSES[S.boss];
@@ -903,6 +942,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=17"></script>
+<script src="mp.js?v=18"></script>
 </body>
 </html>
