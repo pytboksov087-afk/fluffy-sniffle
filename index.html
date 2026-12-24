@@ -648,8 +648,36 @@ function vehicleSprite(c){
  if(['moto250','ycf','regul'].includes(c.id))return 6;
  return 7;
 }
-function motoSVG(c,o,rider,noShadow){const n=vehicleSprite(c);return `<div class="veh vehicle-photo stunt-bike" style="--sx:${n%4};--sy:${Math.floor(n/4)}">${rider?'<svg class="rider" viewBox="0 0 300 208" aria-hidden="true"></svg>':''}</div>`}
-const vSVG=(c,o,rider)=>{const n=vehicleSprite(c);return `<div class="veh vehicle-photo" role="img" aria-label="${c.n}" style="--sx:${n%4};--sy:${Math.floor(n/4)}"></div>`};
+function motoSVG(c,o,rider,noShadow){
+ const id=c.id,paint=(o&&/^#[0-9a-f]{6}$/i.test(o.paint||''))?o.paint:c.col;
+ const scooter=['dio','jog','vespa'].includes(id),cross=['kayo','bse','moto250','ycf','ktm','wr','husq','regul'].includes(id);
+ const wheelR=scooter?25:cross?23:24,body=scooter
+ ?'<path d="M92 112 Q105 83 130 82 L151 96 L183 101 Q203 105 217 125 L206 137 L151 137 Q128 130 112 139 L91 132Z" fill="url(#body)"/><path d="M111 83 Q123 54 151 61 L169 89 L151 99 L130 91Z" fill="#dce8f4" stroke="#111827" stroke-width="4"/><path d="M128 106 Q150 96 175 108 L184 126 L143 128Z" fill="#171c26"/>'
+ :cross
+ ?'<path d="M91 115 L119 87 L149 91 L174 72 L196 94 L216 116 L203 131 L164 124 L138 139 L105 133Z" fill="url(#body)"/><path d="M116 88 L127 54 L143 52 L153 92Z" fill="#e7edf5" stroke="#111827" stroke-width="4"/><path d="M174 73 L197 48 L211 51 L203 95Z" fill="#e7edf5" stroke="#111827" stroke-width="4"/><path d="M144 99 L178 100 L190 126 L153 130 L132 116Z" fill="#252c38"/>'
+ :'<path d="M91 115 L119 87 L151 83 L178 92 L207 113 L199 132 L159 126 L131 140 L103 132Z" fill="url(#body)"/><path d="M128 86 Q143 62 170 76 L183 99 L151 106Z" fill="url(#tank)" stroke="#111827" stroke-width="3"/><path d="M145 106 L177 105 L188 128 L151 131Z" fill="#202631"/>';
+ const fender=cross?'<path d="M45 115 Q77 76 112 91" fill="none" stroke="'+paint+'" stroke-width="9" stroke-linecap="round"/>':'';
+ const riderSvg=rider?'<g stroke="#111827" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M146 78 L163 48 L185 56 L178 91 L157 104Z" fill="#202b3c"/><path d="M162 52 L174 30 L193 33 L201 51 L188 65Z" fill="#d7e1ee"/><path d="M181 61 L211 85 L228 83" fill="none" stroke="#c7d2df" stroke-width="9"/><path d="M158 95 L145 121 L168 139" fill="none" stroke="#202b3c" stroke-width="12"/><path d="M169 96 L191 116 L205 136" fill="none" stroke="#202b3c" stroke-width="12"/><path d="M169 30 Q174 14 190 17 Q207 19 207 36 L198 48 L178 46Z" fill="#f3f5fa"/><path d="M188 30 L205 34" stroke="#4acfff" stroke-width="5"/></g>':'';
+ return `<svg class="veh stunt-bike" role="img" aria-label="${c.n}" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".38"/><stop offset=".35" stop-color="${paint}"/><stop offset="1" stop-color="#111722"/></linearGradient><linearGradient id="tank" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".55"/><stop offset=".4" stop-color="${paint}"/><stop offset="1" stop-color="#171c27"/></linearGradient><radialGradient id="tire"><stop offset=".35" stop-color="#343b47"/><stop offset=".38" stop-color="#c5ccd6"/><stop offset=".55" stop-color="#242a34"/><stop offset="1" stop-color="#050609"/></radialGradient></defs>
+ <ellipse cx="160" cy="151" rx="120" ry="12" fill="#000" opacity=".55"/>
+ <g fill="none" stroke="#07090e" stroke-width="8"><circle cx="66" cy="126" r="${wheelR}"/><circle cx="254" cy="126" r="${wheelR}"/></g>
+ <g fill="url(#tire)" stroke="#87909e" stroke-width="2"><circle cx="66" cy="126" r="${wheelR-3}"/><circle cx="254" cy="126" r="${wheelR-3}"/></g>
+ <g stroke="#aab3c0" stroke-width="2" fill="none"><circle cx="66" cy="126" r="10"/><circle cx="254" cy="126" r="10"/><path d="M66 126 L130 112 L170 126 L254 126 M130 112 L151 91 L194 105 L170 126 L132 139Z"/></g>
+ <path d="M250 120 L221 76 L211 53 M251 126 L270 75" stroke="#b8c2d0" stroke-width="7" stroke-linecap="round"/>
+ ${fender}${body}
+ <path d="M108 119 L86 90 L74 87" stroke="#aab5c4" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M194 92 L217 78 L238 80" stroke="#171c26" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <path d="M227 78 L246 73 L258 79" stroke="#cbd5e1" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M247 91 L263 94 L269 104 L254 106Z" fill="#fff3c8" stroke="#111827" stroke-width="3"/>
+ <path d="M101 131 L121 144 L177 145 L197 132" fill="none" stroke="#171c26" stroke-width="8"/>
+ <path d="M150 130 L158 151 L188 151" stroke="#8e98a8" stroke-width="5" fill="none"/>
+ <path d="M113 82 L100 74 L90 77" stroke="#111827" stroke-width="5" fill="none"/>
+ ${riderSvg}
+ <path d="M47 98 L54 95 M250 96 L260 91" stroke="#fff" stroke-opacity=".65" stroke-width="3"/>
+ </svg>`;
+}
+const vSVG=(c,o,rider)=>c.moto?motoSVG(c,o,rider,false):carSVG(c,o||skin(c.id),false);
 const skin=id=>S.own[id]||{paint:car(id).col};
 
 // ===== Экраны =====
@@ -842,12 +870,29 @@ function poly(p,fill,line){const q=[];
 // Четырёхугольник на земле по мировым координатам
 const flat=(q,col,y=0)=>poly(q.map(p=>toCam(p[0],y,p[1])),col,col);
 
+const DRIFT_CAR_IMAGES={};
+function driftCarImage(m){
+ const id=m.id||'v1',c=car(id);if(!c)return null;
+ const paint=/^#[0-9a-f]{6}$/i.test(m.paint||'')?m.paint:c.col,key=id+'_'+paint;
+ if(DRIFT_CAR_IMAGES[key])return DRIFT_CAR_IMAGES[key];
+ const svg=carSVG(c,{...skin(id),paint},false),img=new Image();
+ img.onload=()=>{DRIFT_CAR_IMAGES[key]=img};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ DRIFT_CAR_IMAGES[key]=img;return img;
+}
 function drawCar(o){
- const m=o.m,point=toCam(o.x,0,o.z),d=point[2],ctx=G.x;if(d<=NEAR||d>165||!VEHICLE_SHEET.complete||!VEHICLE_SHEET.naturalWidth)return;
- const px=sx(point),py=sy(point),scale=G.F/d,w=Math.max(14,Math.min(G.W*.82,scale*(m.L/100)*1.45)),h=w*.5;
- const idx=vehicleSprite(car(m.id)),angle=-wrap(o.h-G.cam.yaw);
- ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.globalAlpha=Math.max(.35,Math.min(1,(165-d)/55));
- ctx.drawImage(VEHICLE_SHEET,(idx%4)*320,Math.floor(idx/4)*160,320,160,-w/2,-h/2,w,h);ctx.restore();
+ const m=o.m,point=toCam(o.x,0,o.z),d=point[2],ctx=G.x;if(d<=NEAR||d>165)return;
+ const px=sx(point),py=sy(point),scale=G.F/d,w=Math.max(26,Math.min(G.W*.9,scale*(m.L/100)*1.65)),h=w*.365;
+ const angle=-wrap(o.h-G.cam.yaw),img=driftCarImage(m);
+ ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.globalAlpha=Math.max(.55,Math.min(1,(165-d)/45));
+ if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,-w/2,-h/2,w,h);
+ else{
+  const c=car(m.id),col=m.paint||c.col;ctx.fillStyle='#050609';ctx.beginPath();ctx.ellipse(0,h*.25,w*.48,h*.19,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=col;ctx.strokeStyle='#080a10';ctx.lineWidth=Math.max(1,w*.018);
+  ctx.beginPath();ctx.moveTo(-w*.5,h*.12);ctx.lineTo(-w*.43,-h*.12);ctx.lineTo(-w*.2,-h*.48);ctx.lineTo(w*.22,-h*.48);ctx.lineTo(w*.43,-h*.12);ctx.lineTo(w*.5,h*.12);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#101b2c';ctx.beginPath();ctx.moveTo(-w*.17,-h*.39);ctx.lineTo(w*.17,-h*.39);ctx.lineTo(w*.32,-h*.12);ctx.lineTo(-w*.31,-h*.12);ctx.closePath();ctx.fill();
+  for(const q of [-.32,.32]){ctx.fillStyle='#050608';ctx.beginPath();ctx.ellipse(q*w,h*.16,w*.105,h*.22,0,0,Math.PI*2);ctx.fill()}
+ }
+ ctx.restore();
 }
 function drawWorld(p){
  const{x,W,H,F,HZ,cam}=G,T=TRACK;
@@ -1101,6 +1146,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=23"></script>
+<script src="mp.js?v=24"></script>
 </body>
 </html>
