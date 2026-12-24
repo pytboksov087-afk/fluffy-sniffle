@@ -649,7 +649,7 @@ function vehicleSprite(c){
  return 7;
 }
 function motoSVG(c,o,rider,noShadow){const n=vehicleSprite(c);return `<div class="veh vehicle-photo stunt-bike" style="--sx:${n%4};--sy:${Math.floor(n/4)}">${rider?'<svg class="rider" viewBox="0 0 300 208" aria-hidden="true"></svg>':''}</div>`}
-const vSVG=(c,o,rider)=>{const n=vehicleSprite(c);return `<div class="veh vehicle-photo" role="img" aria-label="${c.n}" style="--sx:${n%4};--sy:${Math.floor(n/4)}"></div>`};
+const vSVG=(c,o,rider)=>c.moto?`<div class="veh vehicle-photo" role="img" aria-label="${c.n}" style="--sx:${vehicleSprite(c)%4};--sy:${Math.floor(vehicleSprite(c)/4)}"></div>`:carSVG(c,o||skin(c.id),false);
 const skin=id=>S.own[id]||{paint:car(id).col};
 
 // ===== Экраны =====
@@ -842,12 +842,29 @@ function poly(p,fill,line){const q=[];
 // Четырёхугольник на земле по мировым координатам
 const flat=(q,col,y=0)=>poly(q.map(p=>toCam(p[0],y,p[1])),col,col);
 
+const DRIFT_CAR_IMAGES={};
+function driftCarImage(m){
+ const id=m.id||'v1',c=car(id);if(!c)return null;
+ const paint=/^#[0-9a-f]{6}$/i.test(m.paint||'')?m.paint:c.col,key=id+'_'+paint;
+ if(DRIFT_CAR_IMAGES[key])return DRIFT_CAR_IMAGES[key];
+ const svg=carSVG(c,{...skin(id),paint},false),img=new Image();
+ img.onload=()=>{DRIFT_CAR_IMAGES[key]=img};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ DRIFT_CAR_IMAGES[key]=img;return img;
+}
 function drawCar(o){
- const m=o.m,point=toCam(o.x,0,o.z),d=point[2],ctx=G.x;if(d<=NEAR||d>165||!VEHICLE_SHEET.complete||!VEHICLE_SHEET.naturalWidth)return;
- const px=sx(point),py=sy(point),scale=G.F/d,w=Math.max(14,Math.min(G.W*.82,scale*(m.L/100)*1.45)),h=w*.5;
- const idx=vehicleSprite(car(m.id)),angle=-wrap(o.h-G.cam.yaw);
- ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.globalAlpha=Math.max(.35,Math.min(1,(165-d)/55));
- ctx.drawImage(VEHICLE_SHEET,(idx%4)*320,Math.floor(idx/4)*160,320,160,-w/2,-h/2,w,h);ctx.restore();
+ const m=o.m,point=toCam(o.x,0,o.z),d=point[2],ctx=G.x;if(d<=NEAR||d>165)return;
+ const px=sx(point),py=sy(point),scale=G.F/d,w=Math.max(26,Math.min(G.W*.9,scale*(m.L/100)*1.65)),h=w*.365;
+ const angle=-wrap(o.h-G.cam.yaw),img=driftCarImage(m);
+ ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.globalAlpha=Math.max(.55,Math.min(1,(165-d)/45));
+ if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,-w/2,-h/2,w,h);
+ else{
+  const c=car(m.id),col=m.paint||c.col;ctx.fillStyle='#050609';ctx.beginPath();ctx.ellipse(0,h*.25,w*.48,h*.19,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=col;ctx.strokeStyle='#080a10';ctx.lineWidth=Math.max(1,w*.018);
+  ctx.beginPath();ctx.moveTo(-w*.5,h*.12);ctx.lineTo(-w*.43,-h*.12);ctx.lineTo(-w*.2,-h*.48);ctx.lineTo(w*.22,-h*.48);ctx.lineTo(w*.43,-h*.12);ctx.lineTo(w*.5,h*.12);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#101b2c';ctx.beginPath();ctx.moveTo(-w*.17,-h*.39);ctx.lineTo(w*.17,-h*.39);ctx.lineTo(w*.32,-h*.12);ctx.lineTo(-w*.31,-h*.12);ctx.closePath();ctx.fill();
+  for(const q of [-.32,.32]){ctx.fillStyle='#050608';ctx.beginPath();ctx.ellipse(q*w,h*.16,w*.105,h*.22,0,0,Math.PI*2);ctx.fill()}
+ }
+ ctx.restore();
 }
 function drawWorld(p){
  const{x,W,H,F,HZ,cam}=G,T=TRACK;
@@ -1101,6 +1118,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=23"></script>
+<script src="mp.js?v=24"></script>
 </body>
 </html>
