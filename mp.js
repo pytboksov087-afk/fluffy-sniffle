@@ -108,7 +108,7 @@ function listen(){
 // ===== Топ =====
 function publish(){
  if(!uid||banned)return;
- const key=playerKey(),d={n:myName(),cups:S.cups,wins:S.wins,bestD:S.bestD,bestS:S.bestS,t:now()};
+ const key=playerKey(),d={n:myName(),username:String(user.username||''),cups:S.cups,wins:S.wins,bestD:S.bestD,bestS:S.bestS,t:now()};
  const sig=JSON.stringify(d);if(sig===lastSig)return;lastSig=sig;
  db.ref('players/'+key).set(d).catch(()=>{lastSig=''});
  if(uid&&playerKey()!==uid)db.ref('players/'+uid).remove().catch(()=>{});
@@ -310,6 +310,8 @@ function adminPlayerProfile(p){
  modal(`<h2>${esc(p.n)}</h2>
   <div class="card" style="margin-top:12px;text-align:left">
    <div class="mut">Telegram / Firebase ID</div><b style="overflow-wrap:anywhere">${esc(p.id)}</b>
+   <div class="row" style="margin-top:8px"><span>Юзернейм</span><b>${p.username?'@'+esc(p.username.replace(/^@/,'')):'не указан'}</b></div>
+   ${p.username?'<button class="btn acc" id="aTelegramProfile" style="width:100%;margin-top:10px">👤 Открыть профиль Telegram</button>':''}
    <div class="row" style="margin-top:10px"><span>🏆 Кубки</span><b>${num(p.cups)}</b></div>
    <div class="row" style="margin-top:6px"><span>Победы</span><b>${num(p.wins)}</b></div>
    <div class="row" style="margin-top:6px"><span>Лучший дрифт</span><b>${num(p.bestD)}</b></div>
@@ -327,6 +329,11 @@ function adminPlayerProfile(p){
  };
  document.querySelectorAll('#modal [data-money]').forEach(el=>el.onclick=()=>send(el.dataset.money));
  $('aCustomSend').onclick=()=>send(String($('aCustomMoney').value||'').replace(/[\\s,]/g,''));
+ const tgProfile=$('aTelegramProfile');
+ if(tgProfile&&p.username){
+  const profileUrl='https://t.me/'+String(p.username).replace(/^@/,'');
+  tgProfile.onclick=()=>{if(tg&&typeof tg.openTelegramLink==='function')tg.openTelegramLink(profileUrl);else window.open(profileUrl,'_blank')};
+ }
  $('aBack').onclick=adminPlayers;
 }
 
