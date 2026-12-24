@@ -280,6 +280,34 @@ input[type=text]{background:#090b14;border-color:#45435c}
  #race #tach{height:118px}
 }
 
+
+
+/* Portrait-first drift touch controls */
+#play:has(.drift-touch){position:fixed;inset:0;width:100%;height:100dvh;min-height:100dvh;overflow:hidden;touch-action:none}
+#play:has(.drift-touch) #cv{display:block;position:absolute;inset:48px 0 0;width:100%;height:calc(100% - 48px);min-height:0;touch-action:none}
+#play:has(.drift-touch) .top{position:relative;z-index:20;flex:0 0 48px;padding:5px 10px}
+.drift-touch{position:absolute;z-index:15;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px;pointer-events:none;touch-action:none}
+.drift-steer,.drift-pedals{display:flex;align-items:center;gap:10px;pointer-events:auto}
+.drift-steer{padding-bottom:8px}
+.drift-pedals{flex-direction:column;gap:12px}
+.drift-touch button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:flex;align-items:center;justify-content:center;border-radius:20px;font-weight:950;letter-spacing:.04em;color:#f7fbff;border:1px solid #ffffff55;box-shadow:0 10px 24px #000b,inset 0 1px 0 #ffffff55;background:linear-gradient(145deg,#28354a,#101827);backdrop-filter:blur(8px)}
+.drift-steer .d{width:clamp(58px,17vw,76px);height:clamp(64px,12vh,82px);font-size:30px}
+.drift-pedals .drift-gas{width:clamp(94px,27vw,122px);height:clamp(108px,19vh,138px);border-radius:26px;font-size:24px;background:linear-gradient(145deg,#35f0a2,#087b56);border:1px solid #9affd5;box-shadow:0 0 25px #16d98b55,0 12px 28px #000b,inset 0 2px #ffffff77;color:#031b12}
+.drift-pedals .drift-handbrake{width:clamp(94px,27vw,122px);height:clamp(48px,8vh,62px);border-radius:16px;font-size:13px;background:linear-gradient(145deg,#ff9b42,#b93624);border:1px solid #ffd09b;box-shadow:0 0 20px #ff743b44,0 8px 20px #000b;color:#fff}
+.drift-touch button:active,.drift-touch button.is-held{transform:translateY(2px) scale(.97);filter:brightness(1.2)}
+@media(orientation:landscape){
+ #play:has(.drift-touch) .drift-touch{padding-left:12px;padding-right:12px}
+ #play:has(.drift-touch) .drift-steer .d{width:60px;height:60px}
+ #play:has(.drift-touch) .drift-pedals .drift-gas{width:88px;height:92px}
+ #play:has(.drift-touch) .drift-pedals .drift-handbrake{width:88px;height:44px}
+}
+@media(max-height:650px){
+ .drift-touch{bottom:max(8px,env(safe-area-inset-bottom))}
+ .drift-steer .d{height:58px}
+ .drift-pedals .drift-gas{height:94px}
+ .drift-pedals .drift-handbrake{height:42px}
+}
+
 </style>
 </head>
 <body>
@@ -912,7 +940,7 @@ function drawHud(p,slip){const{x,W,H}=G,T=TRACK;
  if(p.t<4){x.textAlign='center';x.font='800 14px system-ui';x.fillStyle='#fff';x.fillText('Держите ◀ или ▶ — машина уйдёт в занос',W/2,H*.3+34)}}
 
 function startDrift(race){const c=car(S.cur);if(c.moto)return toast('Дрифт только для машин');if(race&&!useFuel())return;
- $('play').innerHTML=`<div class="top"><span id="plHud"></span><button class="btn" data-a="stop">✕ Финиш</button></div><canvas id="cv"></canvas><div class="ctrl two"><button class="d" id="kl" aria-label="Влево">◀</button><button class="d" id="kr" aria-label="Вправо">▶</button></div>`;
+ $('play').innerHTML=`<div class="top"><span id="plHud"></span><button class="btn" data-a="stop">✕ Финиш</button></div><canvas id="cv"></canvas><div class="drift-touch"><div class="drift-steer"><button class="d" id="kl" aria-label="Влево">◀</button><button class="d" id="kr" aria-label="Вправо">▶</button></div><div class="drift-pedals"><button class="d drift-handbrake" id="kh" aria-label="Ручник">РУЧНИК</button><button class="d drift-gas" id="kgas" aria-label="Газ">ГАЗ</button></div></div>`;
  $('play').style.display='flex';
  const cv=$('cv'),x=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight,d=window.devicePixelRatio||1;
  cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);
@@ -928,7 +956,7 @@ function startDrift(race){const c=car(S.cur);if(c.moto)return toast('Дрифт 
   P.name=['Syre','Kot_77','NightFox','Гвоздь','Лис'][Math.random()*5|0];
   P.foe={m:model3d(fid),paint:'#2f6bff',spin:0,brake:false,x:0,z:0,h:0};moveBot(P,0)}
  else for(let i=0;i<14;i++)P.cones.push({x:Math.sin(i*1.7)*(12+i*3),z:18+Math.cos(i*2.3)*26+(i%3)*9,hit:false});
- hold('kl','l');hold('kr','r');
+ hold('kl','l');hold('kr','r');hold('kgas','accel');hold('kh','handbrake');
  runLoop(updateDrift)}
 
 // Дым и следы от задних колёс (для игрока и соперника)
@@ -955,12 +983,12 @@ function updateDrift(dt){const p=P,T=TRACK,race=p.mode==='driftRace';
   const steer=(p.r?1:0)-(p.l?1:0),tires=1+.04*lvl('tires');
   // Занос включается сам, если держать поворот дольше 0,18 с
   p.holdT=steer&&steer===p.dir?p.holdT+dt:0;p.dir=steer;
-  const want=p.v>9?Math.min(1,Math.max(0,(p.holdT-.18)/.35)):0;
+  const want=p.handbrake?1:(p.v>9?Math.min(1,Math.max(0,(p.holdT-.18)/.35)):0);
   p.slide+=(want-p.slide)*Math.min(1,(want>p.slide?8:3.5)*dt);
   p.st+=(steer-p.st)*Math.min(1,10*dt);
-  const target=p.V*(p.off?.45:1)*(p.boost>0?1.2:1-.08*p.slide);
-  p.v+=target>p.v?Math.min(target-p.v,p.acc*dt):-Math.min(p.v-target,6*dt);
-  p.h+=p.st*(1.25+.35*p.slide)*Math.min(1,p.v/8)*dt;
+  const target=p.accel?p.V*(p.off?.45:1)*(p.boost>0?1.2:1-.08*p.slide)*(p.handbrake?.72:1):0;
+  p.v+=target>p.v?Math.min(target-p.v,p.acc*dt):-Math.min(p.v-target,(p.accel?6:15)*dt);
+  p.h+=p.st*(1.25+.35*p.slide+(p.handbrake?.9:0))*Math.min(1,p.v/8)*dt;
   // Помощь при отпущенных кнопках: выравнивание по движению и по дороге
   if(!steer){p.h+=wrap(p.vd-p.h)*Math.min(1,2*dt);
    if(race){const d=wrap(T.h[(p.idx+5)%T.N]-p.h);if(Math.abs(d)<.7)p.h+=d*Math.min(1,.9*dt)}}
@@ -1110,6 +1138,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=21"></script>
+<script src="mp.js?v=22"></script>
 </body>
 </html>
