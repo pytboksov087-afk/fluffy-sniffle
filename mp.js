@@ -15,7 +15,6 @@ BOSSES.splice(0,BOSSES.length,...NAMES.map((n,i)=>{
 const soloDrag=vDrag;
 vDrag=()=>soloDrag().replace(/БОСС (\d+)\/5</,'БОСС $1/'+BOSSES.length+'<');
 
-// ===== Подключение =====
 let db=null,uid=null,offset=0,banned=false,lastSig='',subs=[],banBanner=null;
 const now=()=>Date.now()+offset;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -23,7 +22,7 @@ const num=v=>Number(v)||0;
 const myName=()=>String(user.first_name||user.username||('Игрок '+String(uid||'').slice(0,4))).slice(0,16);
 const me=()=>({n:myName(),car:S.cur,paint:skin(S.cur).paint,uid:uid});
 const isAdmin=()=>Number(user.id)===ADMIN_TG;
-const playerKey=()=>String(user.id||uid||'anon');
+const playerKey=()=>String(user.id||uid||('a'+Math.random().toString(36).slice(2,8)));
 
 try{
  firebase.initializeApp(CFG);
@@ -67,7 +66,6 @@ function showBanBanner(){
  document.body.appendChild(banBanner);
  setTimeout(showBanScreen,1200);
 }
-
 function listen(){
  const id=playerKey();
  sub('ban/'+id,s=>{
@@ -103,26 +101,28 @@ function listen(){
 // ===== Топ =====
 function publish(){
  if(!uid||banned)return;
- const key=playerKey(),d={n:myName(),cups:S.cups,wins:S.wins,bestD:S.bestD,bestS:S.bestS};
+ const key=playerKey(),d={n:myName(),cups:S.cups,wins:S.wins,bestD:S.bestD,bestS:S.bestS,t:now()};
  const sig=JSON.stringify(d);if(sig===lastSig)return;lastSig=sig;
  db.ref('players/'+key).set(d).catch(()=>{lastSig=''});
  if(uid&&playerKey()!==uid)db.ref('players/'+uid).remove().catch(()=>{});
 }
 setInterval(publish,5000);
 
-function players(limit){
- return db.ref('players').orderByChild('cups').limitToLast(limit).get().then(s=>{
-  const l=[];s.forEach(c=>l.push(Object.assign({},c.val(),{id:c.key})));return l.reverse();
+function players(){
+ return db.ref('players').get().then(s=>{
+  const l=[];s.forEach(c=>l.push(Object.assign({},c.val(),{id:c.key})));
+  l.sort((a,b)=>num(b.cups)-num(a.cups));
+  return l;
  });
 }
 function loadTop(){
  const box=$('topBox');if(!box)return;
  if(!uid){box.textContent='Нет связи с сервером.';return}
  publish();
- players(50).then(l=>{
+ players().then(l=>{
   if(!$('topBox'))return;
-  const seen=new Set(),uniq=l.filter(p=>{const k=String(p.n||'').toLowerCase().trim();if(seen.has(k))return false;seen.add(k);return true});
-  $('topBox').innerHTML=(uniq.map((p,i)=>`<div class="row" style="padding:10px 6px;${p.id===playerKey()?'color:#e4ff1a':''}"><b>${i+1}. ${esc(p.n)}</b><b>🏆 ${num(p.cups)}</b></div><div class="mut" style="padding:0 6px">побед ${num(p.wins)} · дрифт ${num(p.bestD)} · стант ${num(p.bestS)}</div>`).join(''))||'Пока никого нет';
+  const seen=new Set(),uniq=l.filter(p=>{const k=String(p.n||'').toLowerCase().trim()+'|'+num(p.cups);if(seen.has(k))return false;seen.add(k);return true});
+  $('topBox').innerHTML=(uniq.slice(0,50).map((p,i)=>`<div class="row" style="padding:10px 6px;${p.id===playerKey()?'color:#e4ff1a':''}"><b>${i+1}. ${esc(p.n)}</b><b>🏆 ${num(p.cups)}</b></div><div class="mut" style="padding:0 6px">побед ${num(p.wins)} · дрифт ${num(p.bestD)} · стант ${num(p.bestS)}</div>`).join(''))||'Пока никого нет';
  }).catch(()=>{if($('topBox'))$('topBox').textContent='Не удалось загрузить топ'});
 }
 vTop=()=>{setTimeout(loadTop,0);return '<div class="card" id="topBox">Загрузка…</div>'};
@@ -181,7 +181,6 @@ function send(m,s){const t=performance.now();if(t-m.sent<100)return;m.sent=t;m.r
 
 const foeCar=(f,fallback)=>{const c=car(f.car);if(c)return c;const myHp=stats().hp,minHp=myHp*0.7,maxHp=myHp*1.3;let list=CARS.filter(x=>!x.moto&&x.hp>=minHp&&x.hp<=maxHp);if(!list.length){const sorted=CARS.filter(x=>!x.moto).sort((a,b)=>Math.abs(a.hp-myHp)-Math.abs(b.hp-myHp));list=[sorted[0]]}return list[Math.floor(Math.random()*list.length)]};
 const foePaint=f=>/^#[0-9a-f]{6}$/i.test(f.paint)?f.paint:'#2f6bff';
-
 // ===== Драг вдвоём =====
 const soloRace=startRace;
 function onlineDrag(m){setTimeout(()=>{soloRace(false);if(!R){m.over=false;return drop(m)}const f=m.foe,fc=foeCar(f);R.mp=m;R.name=String(f.n).slice(0,16);$('rName').textContent='vs '+R.name+' · онлайн';$('foe').innerHTML='<b>'+esc(R.name)+'</b>'+vSVG(fc,{paint:foePaint(f)},true);$('foe').className='lane'+(fc.moto?' moto':'');watch(m,()=>R&&R.mp===m?R.t:null,win=>{if(R&&R.mp===m)endRace(win)})},Math.max(0,m.at-2000-now()))}
@@ -241,19 +240,8 @@ function dailyReward(){
  S.cash+=reward;S.dailyStreak=streak;S.lastDaily=today;save();render();
  toast('🎁 Ежедневная награда: +'+money(reward)+' (серия '+streak+')');
 }
-if(!S.lastDaily||S.lastDaily!==new Date().toISOString().slice(0,10)){
- setTimeout(()=>{
-  if(!S.lastDaily)return;
-  const main=$('main');if(!main)return;
-  const btn=document.createElement('button');
-  btn.className='big alt';btn.style.marginTop='8px';
-  btn.textContent='🎁 Ежедневная награда: +'+money(500+((S.dailyStreak||0)+1)*200);
-  btn.onclick=()=>{btn.remove();dailyReward()};
-  main.insertAdjacentElement('afterbegin',btn);
- },1000);
-}
 
-// ===== Продажа выбранной машины (одна кнопка внизу гаража) =====
+// ===== Продажа текущей машины =====
 function sellValue(id){
  const c=car(id),o=S.own[id];if(!c||!o)return 0;
  let sum=0;PARTS.forEach(p=>{const n=(o.up&&o.up[p[0]])||0;for(let i=0;i<n;i++)sum+=Math.round(p[3]*(i+1)*(1+tier(c)*.6))});
@@ -266,30 +254,11 @@ function sellCurrent(){
  const val=sellValue(id);
  if(!confirm(`Продать ${car(id).n} за ${money(val)}?`))return;
  delete S.own[id];
- const next=Object.keys(S.own)[0]||'v1';
- S.cur=next;
+ S.cur=Object.keys(S.own)[0]||'v1';
  S.cash+=val;save();render();toast('Продано: +'+money(val));
 }
-const oldRenderSell=render;
-render=function(){
- oldRenderSell();
- if(page==='garage'){
-  const main=$('main');if(main&&!$('btnSellCur')){
-   const c=car(S.cur);
-   const canSell=S.cur!=='v1'&&S.cur!=='alpha50';
-   const btn=document.createElement('button');
-   btn.id='btnSellCur';
-   btn.className='big red';
-   btn.style.marginTop='8px';
-   btn.textContent=canSell?'Продать '+c.n+' за '+money(sellValue(S.cur)):'Эту машину продать нельзя';
-   btn.disabled=!canSell;
-   btn.onclick=sellCurrent;
-   main.appendChild(btn);
-  }
- }
-};
 
-// ===== Погоня: сняты лимиты =====
+// ===== Погоня без лимитов =====
 startChase=function(){
  const bet=Math.floor(+$('bet').value),auto=parseFloat($('auto').value.replace(',','.'));
  if(!(bet>=10))return toast('Ставка от $10');
@@ -327,7 +296,7 @@ function panel(){
 }
 
 function list(){
- Promise.all([players(100),db.ref('ban').get()]).then(([l,s])=>{
+ Promise.all([players(),db.ref('ban').get()]).then(([l,s])=>{
   const bans=s.val()||{},box=$('aList');if(!box)return;
   const seen=new Set(),uniq=l.filter(p=>{const k=String(p.n||'').toLowerCase().trim();if(seen.has(k))return false;seen.add(k);return true});
   Object.keys(bans).forEach(id=>{if(!uniq.some(p=>p.id===id))uniq.push({id:id,n:'Забанен '+id.slice(0,6),cups:0})});
@@ -358,13 +327,21 @@ function roomsMenu(){
 }
 async function createRoom(){
  if(!db)return toast('Нет Firebase');
- const code=String(1000+Math.floor(Math.random()*9000)),ref=db.ref('rooms/'+code);
- const res=await ref.transaction(v=>(v&&now()-v.created<3600000)?undefined:{created:now(),mode:'room',host:playerKey(),p:{a:{n:myName(),car:S.cur,paint:skin(S.cur).paint,uid:user.id||''}}});
- if(!res.committed)return toast('Код занят, попробуйте ещё раз');
+ let code,ref,res;
+ for(let i=0;i<10;i++){
+  code=String(1000+Math.floor(Math.random()*9000));
+  ref=db.ref('rooms/'+code);
+  res=await ref.transaction(v=>(v&&now()-v.created<3600000)?undefined:{
+   created:now(),mode:'room',host:playerKey(),
+   p:{a:{n:myName(),car:S.cur,paint:skin(S.cur).paint,uid:user.id||''}}
+  });
+  if(res.committed)break;
+ }
+ if(!res.committed)return toast('Не удалось создать комнату');
  enterRoom(res.snapshot.ref,'a',code);
 }
 async function joinRoom(){
- const code=String($('roomCode').value||'').trim();
+ const code=String(($('roomCode')&&$('roomCode').value)||'').trim();
  if(!/^\d{4}$/.test(code))return toast('Введите 4 цифры');
  if(!db)return toast('Нет Firebase');
  const ref=db.ref('rooms/'+code),host=(await ref.child('p/a').get()).val();
@@ -374,8 +351,11 @@ async function joinRoom(){
  enterRoom(ref,'b',code);
 }
 function enterRoom(ref,role,code){
- modal(`<h2>Комната ${code}</h2><p class="mut" id="roomStat">Ждём соперника…</p>
+ modal(`<h2>Комната ${code}</h2>
+  <p class="mut" id="roomStat">Ждём соперника…</p>
+  <button class="btn" id="copyCode" type="button" style="width:100%;margin-top:8px">📋 Скопировать код</button>
   <div class="row" style="margin-top:14px"><button class="btn" id="roomLeave" type="button" style="flex:1">Выйти</button></div>`);
+ $('copyCode').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('Код скопирован'));else toast('Код: '+code)};
  $('roomLeave').onclick=()=>{ref.child('p/'+role).update({gone:true}).catch(()=>{});ref.remove().catch(()=>{});hide()};
  const other=role==='a'?'b':'a';
  ref.child('p/'+other).on('value',s=>{
@@ -443,6 +423,29 @@ if(db){
 const oldRenderFinal=render;
 render=function(){
  oldRenderFinal();
+ // Ежедневная награда
+ const today=new Date().toISOString().slice(0,10);
+ if(S.lastDaily!==today&&!$('dailyBtn')){
+  const main=$('main');if(main){
+   const btn=document.createElement('button');
+   btn.id='dailyBtn';btn.className='big alt';btn.style.marginTop='8px';
+   btn.textContent='🎁 Ежедневная награда: +'+money(500+((S.dailyStreak||0)+1)*200);
+   btn.onclick=()=>{btn.remove();dailyReward()};
+   main.insertAdjacentElement('afterbegin',btn);
+  }
+ }
+ // Продажа текущей машины (только в гараже)
+ if(page==='garage'){
+  const main=$('main');if(main&&!$('btnSellCur')){
+   const c=car(S.cur),canSell=S.cur!=='v1'&&S.cur!=='alpha50';
+   const btn=document.createElement('button');
+   btn.id='btnSellCur';btn.className='big red';btn.style.marginTop='8px';
+   btn.textContent=canSell?'Продать '+c.n+' за '+money(sellValue(S.cur)):'Эту машину продать нельзя';
+   btn.disabled=!canSell;btn.onclick=sellCurrent;
+   main.appendChild(btn);
+  }
+ }
+ // Комнаты и друзья (на вкладке драг)
  if(page==='race'&&tab==='drag'&&!$('btnRooms')){
   const main=$('main');if(main){
    main.insertAdjacentHTML('beforeend','<button class="big" id="btnRooms" type="button" style="margin-top:8px">👥 Комнаты</button><button class="big alt" id="btnFriends" type="button" style="margin-top:8px">🤝 Друзья</button>');
