@@ -284,7 +284,7 @@ startChase=function(){
 
 // ===== Админка: список игроков и профиль =====
 const fail=()=>toast('Отказано: проверьте правила Firebase');
-const gift=(id,data)=>db.ref('gifts/'+id).update(data).then(()=>toast('Деньги отправлены игроку')).catch(fail);
+const gift=(id,data)=>db.ref('gifts/'+id).update(data).then(()=>toast('Изменения отправлены игроку')).catch(fail);
 
 function panel(){
  if(!isAdmin())return toast('Нет доступа');
@@ -306,7 +306,6 @@ function adminPlayers(){
 
 function adminPlayerProfile(p){
  if(!isAdmin()||!p)return toast('Нет доступа');
- const amounts=[10000,50000,100000,250000,500000,1000000];
  modal(`<h2>${esc(p.n)}</h2>
   <div class="card" style="margin-top:12px;text-align:left">
    <div class="mut">Telegram / Firebase ID</div><b style="overflow-wrap:anywhere">${esc(p.id)}</b>
@@ -318,17 +317,33 @@ function adminPlayerProfile(p){
    <div class="row" style="margin-top:6px"><span>Лучший стант</span><b>${num(p.bestS)}</b></div>
   </div>
   <h3 style="margin:12px 0 8px">Выдать деньги</h3>
-  <div class="row wrap" style="justify-content:center">${amounts.map(n=>`<button class="btn" data-money="${n}">+${n.toLocaleString('ru-RU')}</button>`).join('')}</div>
-  <div style="margin-top:12px"><input id="aCustomMoney" type="text" inputmode="numeric" placeholder="Другая сумма"></div>
-  <button class="btn acc" id="aCustomSend" style="width:100%;margin-top:8px">Выдать сумму</button>
+  <input id="aCustomMoney" type="number" inputmode="numeric" min="1" max="1000000000" step="1" placeholder="Сумма" style="width:100%">
+  <button class="btn acc" id="aCustomSend" style="width:100%;margin-top:8px">Выдать деньги</button>
+  <h3 style="margin:14px 0 8px">Добавить кубки</h3>
+  <input id="aCustomCups" type="number" inputmode="numeric" min="1" max="1000000000" step="1" placeholder="Количество кубков" style="width:100%">
+  <button class="btn" id="aCupsSend" style="width:100%;margin-top:8px">🏆 Добавить кубки</button>
+  <button class="btn" id="aFullFuel" style="width:100%;margin-top:8px">⛽ Заправить полный бак</button>
+  <button class="btn" id="aBan" disabled style="width:100%;margin-top:8px">Проверка бана…</button>
   <button class="btn" id="aBack" style="width:100%;margin-top:12px">← К списку игроков</button>`);
- const send=amount=>{
-  const n=Math.floor(Number(amount));
-  if(!Number.isSafeInteger(n)||n<1||n>1000000000)return toast('Введите сумму от 1 до 1 000 000 000');
-  gift(p.id,{cash:firebase.database.ServerValue.increment(n)});
+ const send=(field,raw,max)=>{
+  const n=Math.floor(Number(raw));
+  if(!Number.isSafeInteger(n)||n<1||n>max)return toast('Введите целое число от 1 до '+max.toLocaleString('ru-RU'));
+  gift(p.id,{[field]:firebase.database.ServerValue.increment(n)});
  };
- document.querySelectorAll('#modal [data-money]').forEach(el=>el.onclick=()=>send(el.dataset.money));
- $('aCustomSend').onclick=()=>send(String($('aCustomMoney').value||'').replace(/[\\s,]/g,''));
+ $('aCustomSend').onclick=()=>send('cash',$('aCustomMoney').value,1000000000);
+ $('aCupsSend').onclick=()=>send('cups',$('aCustomCups').value,1000000000);
+ $('aFullFuel').onclick=()=>gift(p.id,{fuel:true});
+ const banRef=db.ref('ban/'+p.id),banButton=$('aBan');
+ const setBanLabel=value=>{banButton.disabled=false;banButton.textContent=value?'🔓 Разбанить':'⛔ Забанить';banButton.dataset.banned=value?'1':'0'};
+ banRef.once('value').then(s=>setBanLabel(!!s.val())).catch(()=>{banButton.disabled=true;banButton.textContent='Не удалось проверить бан'});
+ banButton.onclick=()=>{
+  if(!isAdmin())return toast('Нет доступа');
+  banButton.disabled=true;
+  banRef.once('value').then(s=>{
+   const currentlyBanned=!!s.val();
+   return (currentlyBanned?banRef.remove():banRef.set(true)).then(()=>setBanLabel(!currentlyBanned));
+  }).then(()=>toast(banButton.dataset.banned==='1'?'Игрок забанен':'Игрок разбанен')).catch(()=>{banButton.disabled=false;toast('Не удалось изменить бан: проверьте правила Firebase')});
+ };
  const tgProfile=$('aTelegramProfile');
  if(tgProfile&&p.username){
   const profileUrl='https://t.me/'+String(p.username).replace(/^@/,'');
