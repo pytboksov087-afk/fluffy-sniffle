@@ -520,11 +520,11 @@ function render(){
  if(page==='race')h=`<div class="tabs">${[['drag','ДРАГ'],['drift','ДРИФТ'],['stunt','СТАНТ'],['chase','ПОГОНЯ'],['trip','ВЫЛАЗКИ'],['top','🏆 ТОП']].map(t=>`<button data-a="tab" data-v="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`+{drag:vDrag,drift:()=>vMode(false),stunt:()=>vMode(true),chase:vChase,trip:vTrip,top:vTop}[tab]();
  else h={garage:vGarage,box:vBox,shop:vShop}[page]();
  $('main').innerHTML=h;tick();if(page==='race'&&tab==='chase')drawChase()}
-const hero=()=>{const c=car(S.cur),o=skin(S.cur),s=stats();return \`<section class="garage-hero">
- <div class="garage-head"><div><div class="garage-kicker">NIGHT QUARTER · STREET CULTURE</div><div class="garage-name">\${c.n}</div><div class="garage-meta">\${cls(c)} · \${c.moto?'МОТОТЕХНИКА':'ТВОЙ АВТОМОБИЛЬ'}</div></div><span class="tag">ГАРАЖ</span></div>
- <div class="garage-stage \${c.moto?'is-moto':''}"><div class="garage-floor"></div>\${vSVG(c,o,false)}</div>
- <div class="garage-stats"><span>⚡ \${s.hp} л.с.</span><span>🏁 \${s.v} км/ч</span><span>🏆 \${S.cups} кубков</span></div>
- <div class="garage-selected">ВЫБРАНО В ГАРАЖЕ <b>\${c.n}</b></div></section>\`};
+const hero=()=>{const c=car(S.cur),o=skin(S.cur),s=stats();return `<section class="garage-hero">
+ <div class="garage-head"><div><div class="garage-kicker">NIGHT QUARTER · STREET CULTURE</div><div class="garage-name">${c.n}</div><div class="garage-meta">${cls(c)} · ${c.moto?'МОТОТЕХНИКА':'ТВОЙ АВТОМОБИЛЬ'}</div></div><span class="tag">ГАРАЖ</span></div>
+ <div class="garage-stage ${c.moto?'is-moto':''}"><div class="garage-floor"></div>${vSVG(c,o,false)}</div>
+ <div class="garage-stats"><span>⚡ ${s.hp} л.с.</span><span>🏁 ${s.v} км/ч</span><span>🏆 ${S.cups} кубков</span></div>
+ <div class="garage-selected">ВЫБРАНО В ГАРАЖЕ <b>${c.n}</b></div></section>`};
 const fuelCard=()=>`<div class="card row"><b>⛽ Топливо ${S.fuel} / 12</b><button class="btn" data-a="fuel" ${S.fuel>=12?'disabled':''}>Полный бак $200</button></div>`;
 const reward=()=>180+tier(car(S.cur))*220+league()*100;
 function vDrag(){const l=league(),nx=LEAGUES[l+1],b=BOSSES[S.boss];
@@ -1001,6 +1001,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=19"></script>
+<script src="mp.js?v=20"></script>
 </body>
 </html>
