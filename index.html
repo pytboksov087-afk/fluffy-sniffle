@@ -701,6 +701,19 @@ function carSVG(c,o,police){
  if(has('B'))x+=P_(`M${X(290)} ${Y(111)}C${X(130)} ${Y(128)} ${X(125)} ${Y(30)} ${X(250)} ${Y(32)}`,'',CH,5)+P_(`M${X(L-4)} ${Y(60)}q9 ${9*k} 0 ${20*k}`,'',CH,4);
  if(has('R'))x+=P_(`M${X(rw+a)} ${Y(sill-5)}H${X(fw-a)}`,'',CH,7);
  if(has('k'))x+=`<rect x="${X(-18)}" y="${Y(R*2+55)}" width="${19*k}" height="${R*2*k}" rx="8" fill="#0b0c10" stroke="#3a3d45" stroke-width="2"/>`;
+
+ // Фото-референсные подписи передка: отдельная геометрия для каждой классики.
+ const classicDetails=(()=>{
+  const fx=X(L-7), fy=Y(sill+31), chrome='#cbd2dc', dark='#171b22';
+  const p=(d,fill,stroke,width)=>P_(d,fill,stroke,width);
+  if(c.id==='v1') return p('M'+(fx-5)+' '+(fy-13)+'L'+(fx+3)+' '+(fy-15)+'L'+(fx+4)+' '+(fy+4)+'L'+(fx-5)+' '+(fy+3)+'Z','#20252c',chrome,2.2)+p('M'+(fx-3)+' '+(fy-10)+'H'+(fx+2)+'M'+(fx-3)+' '+(fy-5)+'H'+(fx+2)+'M'+(fx-3)+' '+fy+'H'+(fx+2),'',chrome,1.1)+p('M'+X(18)+' '+Y(sill+20)+'H'+X(L-8),'',chrome,1.6);
+  if(c.id==='m412') return p('M'+(fx-5)+' '+(fy-12)+'Q'+(fx+3)+' '+(fy-13)+' '+(fx+4)+' '+(fy-8)+'L'+(fx+3)+' '+(fy+4)+'L'+(fx-5)+' '+(fy+3)+'Z','#222831',chrome,2)+p('M'+(fx-2)+' '+(fy-8)+'H'+(fx+2)+'M'+(fx-2)+' '+(fy-4)+'H'+(fx+2),'',chrome,1.2)+p('M'+X(24)+' '+Y(sill+18)+'H'+X(L-10),'',chrome,1.3);
+  if(c.id==='v6') return p('M'+(fx-5)+' '+(fy-13)+'H'+(fx+4)+'V'+(fy+3)+'H'+(fx-5)+'Z','#242a32',chrome,2)+p('M'+(fx-3)+' '+(fy-9)+'H'+(fx+2)+'M'+(fx-3)+' '+(fy-5)+'H'+(fx+2)+'M'+(fx-3)+' '+(fy-1)+'H'+(fx+2),'',chrome,1)+p('M'+X(16)+' '+Y(sill+18)+'H'+X(L-8),'',chrome,1.4);
+  if(c.id==='v7') return p('M'+(fx-5)+' '+(fy-13)+'H'+(fx+4)+'V'+(fy+3)+'H'+(fx-5)+'Z','#20252d',chrome,2)+p('M'+(fx-3)+' '+(fy-10)+'H'+(fx+2)+'M'+(fx-3)+' '+(fy-7)+'H'+(fx+2)+'M'+(fx-3)+' '+(fy-4)+'H'+(fx+2)+'M'+(fx-3)+' '+(fy-1)+'H'+(fx+2),'',chrome,1)+p('M'+X(14)+' '+Y(sill+19)+'H'+X(L-8),'',chrome,1.2);
+  if(c.id==='uaz') return p('M'+(fx-4)+' '+(fy-15)+'Q'+(fx+5)+' '+(fy-15)+' '+(fx+5)+' '+(fy-7)+'Q'+(fx+5)+' '+(fy+2)+' '+(fx-4)+' '+(fy+2)+'Z','#f5f2d8',chrome,2)+p('M'+X(L-16)+' '+Y(sill+9)+'V'+Y(sill+38)+'M'+X(L-11)+' '+Y(sill+9)+'V'+Y(sill+38)+'M'+X(L-6)+' '+Y(sill+9)+'V'+Y(sill+38),'',dark,1.8)+p('M'+X(12)+' '+Y(sill+22)+'H'+X(L-8),'',chrome,1.6);
+  if(c.id==='v8') return p('M'+(fx-6)+' '+(fy-12)+'L'+(fx+4)+' '+(fy-14)+'L'+(fx+4)+' '+(fy+1)+'L'+(fx-6)+' '+(fy+3)+'Z','#eaf2f8',dark,1.8)+p('M'+(fx-4)+' '+(fy-8)+'L'+(fx+2)+' '+(fy-10),'',chrome,1.2)+p('M'+X(18)+' '+Y(sill+15)+'L'+X(L-8)+' '+Y(sill+11),'',dark,2);
+  return '';
+ })();
  const bumpers=has('c')
   ?P_(`M${X(-6)} ${Y(sill+17)}H${X(rw-a-3)}M${X(fw+a+3)} ${Y(sill+17)}H${X(L+6)}`,'',CH,8)+P_(`M${X(rw+a+3)} ${Y(sill+5)}H${X(fw-a-3)}`,'',CH,3)
   :P_(`M${X(3)} ${Y(sill+5)}H${X(rw-a-4)}M${X(fw+a+4)} ${Y(sill+3)}H${X(L-2)}M${X(rw+a)} ${Y(sill+2)}H${X(fw-a)}`,'','#111318',6.5)+P_(`M${X(L-3)} ${Y(sill+22)}l-9 ${8*k}`,'','#07080b',6);
@@ -715,7 +728,7 @@ function carSVG(c,o,police){
  ${sideReflections}${roofHighlight}${mirror}${sideMarker}
  ${win}<path d="${seams}" stroke="#000" stroke-opacity=".55" stroke-width="1.3" fill="none"/>${two}${creases}${handles}
  ${P_(`M${X(gMax-18)} ${Y(belt+1)}q3 ${-13*k} 17 ${-9*k}l1 ${11*k}z`,paint,'#000',1)}
- ${bumpers}${o.kit==='lip'?P_(`M${X(0)} ${Y(sill+8)}L${X(34)} ${Y(sill+12)}L${X(70)} ${Y(sill+6)}Z`,'#151820',CH,2):''}${o.kit==='wide'?P_(`M${X(rw-a-12)} ${Y(R+5)}L${X(rw-a-22)} ${Y(R-4)}M${X(fw+a+12)} ${Y(R+5)}L${X(fw+a+22)} ${Y(R-4)}`,'',CH,5):''}${HL}${TL}${x}
+ ${bumpers}${classicDetails}${o.kit==='lip'?P_(`M${X(0)} ${Y(sill+8)}L${X(34)} ${Y(sill+12)}L${X(70)} ${Y(sill+6)}Z`,'#151820',CH,2):''}${o.kit==='wide'?P_(`M${X(rw-a-12)} ${Y(R+5)}L${X(rw-a-22)} ${Y(R-4)}M${X(fw+a+12)} ${Y(R+5)}L${X(fw+a+22)} ${Y(R-4)}`,'',CH,5):''}${HL}${TL}${x}
  ${police?`<rect x="${lx-18}" y="${Y(top)-8}" width="18" height="8" fill="#f23"/><rect x="${lx}" y="${Y(top)-8}" width="18" height="8" fill="#36f"/>`+P_(`M${X(rw+a)} ${Y(55)}H${X(fw-a)}`,'','#fff',8):''}
  ${arch(rw)}${arch(fw)}${wheel(X(rw),YW(R),R*k,rk,o.rim??rim)}${wheel(X(fw),YW(R),R*k,rk,o.rim??rim)}${o.motoKit?`<path d="M${bx-12} ${by-18}Q${bx+4} ${by-54} ${bx+34} ${by-48}L${bx+20} ${by-12}Z" fill="#273342" fill-opacity=".72" stroke="${CH}" stroke-width="2"/><path d="M${fx+8} ${fy-4}L${fx+30} ${fy+2}" stroke="#c6ccd6" stroke-width="5"/>`:''}</svg>`}
 
@@ -1361,6 +1374,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=43"></script>
+<script src="mp.js?v=44"></script>
 </body>
 </html>
