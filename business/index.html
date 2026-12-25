@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Бизнес Империя — стань магнатом</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#090e1b;--panel:#111a2b;--panel2:#17243a;--line:#263650;--muted:#91a1bb;--text:#f4f7ff;--gold:#ffd36b;--mint:#53e0ad;--blue:#6ab7ff;--purple:#b68cff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:radial-gradient(ellipse at 50% -10%,#1d3152 0,#0a1020 48%,#070b14 100%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+#app{width:100%;max-width:480px;height:100dvh;min-height:0;margin:auto;display:flex;flex-direction:column;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top);background:linear-gradient(180deg,#0c1424ee,#080d18f7);box-shadow:0 0 70px #0009}
+header{padding:13px 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #ffffff0d;flex:none}
+.logo{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe39a,#d99b37);color:#32200b;font-size:21px;box-shadow:0 5px 18px #e7aa4440}
+.brand{min-width:0;flex:1}.brand b{display:block;font-size:14px;letter-spacing:1.3px}.brand small{color:var(--muted);font-size:10px;letter-spacing:1.5px}
+.level{padding:7px 10px;border-radius:12px;background:#1a2940;border:1px solid #3a4b67;font-size:11px;font-weight:900;color:var(--gold)}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:13px 14px 18px;scrollbar-width:none}main::-webkit-scrollbar{display:none}
+.moneybar{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.moneybox{background:linear-gradient(145deg,#1b2b42,#101a2b);border:1px solid #334661;border-radius:16px;padding:11px 13px;box-shadow:inset 0 1px #ffffff0b}
+.moneybox small{display:block;color:#9eafc7;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.moneybox strong{display:block;font-size:21px;letter-spacing:-.6px;margin-top:3px;white-space:nowrap}
+.moneybox strong.gold{color:var(--gold)}.moneybox strong.green{color:var(--mint)}
+.city{height:205px;border-radius:21px;overflow:hidden;position:relative;margin-bottom:13px;border:1px solid #42506b;background:linear-gradient(180deg,#142c4a 0%,#263d5a 55%,#263447 56%,#131e2d 100%);box-shadow:0 14px 30px #0007}
+.city:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 75% 19%,#ffe4a8 0 15px,#ffe4a855 16px,transparent 58px),linear-gradient(180deg,#7eb5db18,transparent 55%)}
+.city svg{position:absolute;inset:0;width:100%;height:100%}
+.city-label{position:absolute;left:14px;top:13px;z-index:2}.city-label small{display:block;color:#c4d6e8;font-size:9px;font-weight:900;letter-spacing:2px}.city-label b{font-size:18px;text-shadow:0 2px 9px #07101f}
+.city-foot{position:absolute;bottom:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;z-index:2}
+.city-foot span{font-size:10px;color:#d6e1ef;text-shadow:0 1px 5px #000}.city-foot b{color:#fff;font-size:12px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 9px}
+.section-head h2{font-size:16px;letter-spacing:-.3px}.section-head small{font-size:10px;color:var(--muted)}
+.card{background:linear-gradient(145deg,#17253a,#101827 78%);border:1px solid #2b3c56;border-radius:17px;padding:13px;margin-bottom:10px;box-shadow:0 8px 22px #0003,inset 0 1px #ffffff08}
+.card-top{display:flex;align-items:center;gap:11px}.biz-icon{width:49px;height:49px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:linear-gradient(145deg,#2c4260,#19283e);border:1px solid #536986;flex:none}
+.biz-title{min-width:0;flex:1}.biz-title b{display:block;font-size:14px}.biz-title small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.income{text-align:right}.income b{display:block;color:var(--mint);font-size:13px}.income small{color:var(--muted);font-size:9px}
+.progress{height:6px;border-radius:8px;background:#26344a;overflow:hidden;margin:12px 0 8px}.progress i{display:block;height:100%;background:linear-gradient(90deg,#49dca7,#b4f1b6);border-radius:8px}
+.biz-meta{display:flex;justify-content:space-between;gap:8px;color:#9bacc3;font-size:10px}
+.actions{display:flex;gap:8px;margin-top:11px}.btn{flex:1;min-width:0;padding:11px 9px;border-radius:12px;font-size:11px;font-weight:900;background:#26364e;border:1px solid #3c526f}.btn.primary{background:linear-gradient(110deg,#f9d77c,#dba43f);border-color:#ffe7a4;color:#30200a;box-shadow:0 5px 16px #e5b54b28}.btn.green{background:linear-gradient(110deg,#4de0aa,#22a97d);color:#06251b;border-color:#80f0c7}.btn.block{width:100%;flex:none}
+.hero-card{background:linear-gradient(120deg,#263a57,#152338 70%);border-color:#536985;padding:15px}
+.hero-card h2{font-size:19px}.hero-card p{color:#afbed1;font-size:11px;line-height:1.45;margin-top:5px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:13px}.kpi div{padding:9px 7px;background:#0a1422a8;border:1px solid #ffffff14;border-radius:12px}.kpi small{display:block;font-size:9px;color:#9daec5}.kpi b{display:block;font-size:13px;margin-top:4px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 14px}
+.tab{padding:10px 3px;border-radius:12px;background:#121d2e;border:1px solid #293a53;color:#9aabc3;font-size:10px;font-weight:900}
+.tab span{display:block;font-size:18px;margin-bottom:3px}.tab.active{background:linear-gradient(145deg,#314a68,#1c3049);border-color:#7188a6;color:#fff;box-shadow:inset 0 0 0 1px #ffffff12}
+.task{display:flex;align-items:center;gap:10px}.task-ico{width:38px;height:38px;border-radius:12px;background:#263951;display:grid;place-items:center;font-size:19px;flex:none}.task-body{flex:1;min-width:0}.task-body b{font-size:12px;display:block}.task-body small{font-size:10px;color:var(--muted);display:block;margin-top:3px}.reward{color:var(--gold);font-size:11px;font-weight:900;white-space:nowrap}
+.statline{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin:8px 0;color:#a8b7cc}.statline b{color:#fff}
+.notice{padding:11px 12px;border-radius:13px;background:#172b35;border:1px solid #2e5b56;color:#a8e8d2;font-size:10px;line-height:1.45;margin-bottom:10px}
+footer{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:7px 9px calc(7px + env(safe-area-inset-bottom));background:#0b1220;border-top:1px solid #28364b;flex:none}
+footer button{padding:6px 2px;color:#71829c;font-size:9px;font-weight:900;border-radius:10px}footer button span{display:block;font-size:19px;margin-bottom:3px}footer button.active{color:var(--gold);background:#26334a}
+#toast{position:absolute;z-index:10;top:70px;left:20px;right:20px;text-align:center;padding:11px;border-radius:13px;background:#f4d17c;color:#2b1d08;font-size:12px;font-weight:900;opacity:0;transform:translateY(-8px);transition:.2s;pointer-events:none;box-shadow:0 8px 24px #0007}#toast.show{opacity:1;transform:translateY(0)}
+.empty{text-align:center;padding:25px 12px;color:var(--muted);font-size:12px}
+@media(min-width:481px){#app{height:min(900px,100dvh);border-left:1px solid #26364c;border-right:1px solid #26364c}}
+@media(max-height:700px){.city{height:165px}.moneybox strong{font-size:18px}main{padding-top:9px}.card{padding:11px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="logo">♛</div><div class="brand"><b>БИЗНЕС ИМПЕРИЯ</b><small>ТВОЙ ПУТЬ К МИЛЛИАРДУ</small></div><div class="level" id="level">УР. 1</div></header>
+<main id="main"></main>
+<footer>
+<button data-tab="empire" class="active"><span>🏙️</span>Империя</button>
+<button data-tab="business"><span>🏢</span>Бизнесы</button>
+<button data-tab="team"><span>👔</span>Команда</button>
+<button data-tab="tasks"><span>🎯</span>Задания</button>
+</footer>
+<div id="toast"></div>
+</div>
+<script>
+(()=>{'use strict';
+const tg=window.Telegram?.WebApp;
+try{tg?.ready();tg?.expand();tg?.setHeaderColor?.('#0b1220');tg?.setBackgroundColor?.('#090e1b')}catch(e){}
+const $=s=>document.querySelector(s),fmt=n=>{n=Math.floor(n);if(n>=1e12)return (n/1e12).toFixed(2)+' трлн';if(n>=1e9)return (n/1e9).toFixed(2)+' млрд';if(n>=1e6)return (n/1e6).toFixed(2)+' млн';if(n>=1e3)return (n/1e3).toFixed(n>=1e5?0:1)+' тыс.';return n.toLocaleString('ru-RU')};
+const defs=[
+{id:'coffee',name:'Кофейня «Бодро»',icon:'☕',kind:'Общепит',cost:0,base:18,upgrade:90,desc:'Первая точка на оживлённой улице.'},
+{id:'market',name:'Мини-маркет',icon:'🛒',kind:'Розница',cost:650,base:58,upgrade:420,desc:'Покупатели заходят круглосуточно.'},
+{id:'wash',name:'Автомойка',icon:'🚘',kind:'Автосервис',cost:4200,base:245,upgrade:2600,desc:'Чистые машины — стабильная выручка.'},
+{id:'restaurant',name:'Ресторан «Премьер»',icon:'🍽️',kind:'Ресторанный бизнес',cost:22000,base:980,upgrade:14500,desc:'Авторская кухня и постоянные гости.'},
+{id:'hotel',name:'Отель «Гранд»',icon:'🏨',kind:'Недвижимость',cost:125000,base:4900,upgrade:85000,desc:'Номера работают даже пока ты спишь.'},
+{id:'factory',name:'Завод «Вектор»',icon:'🏭',kind:'Производство',cost:780000,base:24500,upgrade:510000,desc:'Масштабное производство для всего города.'},
+{id:'bank',name:'Инвестиционный банк',icon:'🏦',kind:'Финансы',cost:5200000,base:145000,upgrade:3800000,desc:'Деньги начинают зарабатывать деньги.'},
+{id:'tower',name:'Деловой небоскрёб',icon:'🏙️',kind:'Империя',cost:42000000,base:920000,upgrade:31000000,desc:'Символ твоей бизнес-империи.'}
+];
+const defaults=()=>({cash:1250,owned:{coffee:1},levels:{coffee:1},staff:0,manager:false,marketing:0,last:Date.now(),created:Date.now(),daily:'',tasks:{buy:0,upgrade:0,earn:0},claimed:{},total:0,tab:'empire',version:1});
+let S;try{S=JSON.parse(localStorage.getItem('biz_empire_save_v1'))||defaults()}catch(e){S=defaults()}
+function normalize(){const d=defaults();S={...d,...S,owned:S.owned||{},levels:S.levels||{},tasks:S.tasks||{},claimed:S.claimed||{}};S.cash=Math.max(0,Number(S.cash)||0);S.staff=Math.max(0,Number(S.staff)||0);S.last=Number(S.last)||Date.now()}
+normalize();
+const totalLevel=()=>Object.values(S.levels).reduce((a,b)=>a+(+b||0),0);
+const ownedCount=()=>Object.keys(S.owned).filter(k=>S.owned[k]>0).length;
+const multiplier=()=>1+S.staff*.035+S.marketing*.12+(S.manager?.18:0);
+const rate=()=>defs.reduce((a,d)=>a+(S.owned[d.id]||0)*(S.levels[d.id]||1)*d.base,0)*multiplier();
+function save(){S.last=Date.now();try{localStorage.setItem('biz_empire_save_v1',JSON.stringify(S))}catch(e){}}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1900);try{tg?.HapticFeedback?.notificationOccurred('success')}catch(e){}}
+function pay(n){if(S.cash<n){toast('Не хватает денег');return false}S.cash-=n;return true}
+function xpLevel(){return 1+Math.floor(Math.sqrt(Math.max(0,S.total)/15000))}
+function levelName(){const l=xpLevel();return l<3?'Начинающий':l<6?'Предприниматель':l<10?'Бизнесмен':l<15?'Магнат':'Легенда бизнеса'}
+function bizCost(d){return Math.floor(d.cost*Math.pow(1.34,S.owned[d.id]||0))}
+function upCost(d){return Math.floor(d.upgrade*Math.pow(1.58,Math.max(0,(S.levels[d.id]||1)-1)))}
+function gain(n){S.cash+=n;S.total+=n;S.tasks.earn=(S.tasks.earn||0)+n}
+function offline(){const now=Date.now(),elapsed=Math.max(0,Math.min(8*3600*1000,now-(S.last||now)));const earned=rate()*elapsed/1000; if(earned>1){gain(earned);S.last=now;save();return earned}S.last=now;return 0}
+const away=offline();
+function citySvg(){return '<svg viewBox="0 0 420 205" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#17283c"><path d="M0 90h34V45h26v45h18V65h38v25h19V30h35v60h16V53h39v37h20V18h42v72h16V48h35v42h22V66h32v39H0z"/><path d="M0 125h420v80H0z" fill="#172638"/><path d="M0 151h420v54H0z" fill="#101c2a"/></g><g fill="#f3c878" opacity=".8"><path d="M43 55h6v7h-6zm13 0h6v7h-6zm-13 15h6v7h-6zm13 0h6v7h-6zM145 42h7v8h-7zm14 0h7v8h-7zm-14 17h7v8h-7zm14 0h7v8h-7zM267 31h7v8h-7zm14 0h7v8h-7zm-14 17h7v8h-7zm14 0h7v8h-7zM347 60h6v7h-6zm13 0h6v7h-6z"/></g><path d="M0 164h420" stroke="#71839a" stroke-opacity=".3"/><path d="M0 179h420" stroke="#71839a" stroke-opacity=".22"/><g fill="#d5a44f"><rect x="25" y="130" width="70" height="25" rx="3"/><rect x="109" y="118" width="66" height="37" rx="3"/><rect x="189" y="137" width="55" height="18" rx="3"/><rect x="263" y="116" width="63" height="39" rx="3"/><rect x="344" y="130" width="54" height="25" rx="3"/></g><g fill="#fff1c4"><rect x="33" y="136" width="9" height="12"/><rect x="48" y="136" width="9" height="12"/><rect x="117" y="125" width="11" height="13"/><rect x="135" y="125" width="11" height="13"/><rect x="270" y="124" width="11" height="13"/><rect x="289" y="124" width="11" height="13"/></g><path d="M0 157h420" stroke="#f4d28a" stroke-width="2" opacity=".45"/></svg>'}
+function renderEmpire(){const count=ownedCount(),r=rate();return '<div class="moneybar"><div class="moneybox"><small>💰 Капитал</small><strong class="gold">'+fmt(S.cash)+' ₽</strong></div><div class="moneybox"><small>📈 Доход / сек</small><strong class="green">+'+fmt(r)+' ₽</strong></div></div><div class="city"><div class="city-label"><small>ТВОЙ ГОРОД</small><b>Новая столица</b></div>'+citySvg()+'<div class="city-foot"><span>🏗️ Развивай районы и открывай новые точки</span><b>'+count+'/8</b></div></div><div class="card hero-card"><div class="card-top"><div style="font-size:29px">👑</div><div class="biz-title"><h2>'+levelName()+'</h2><p>Каждое предприятие приближает тебя к вершине.</p></div><div class="level">УР. '+xpLevel()+'</div></div><div class="kpi"><div><small>Бизнесы</small><b>'+count+' / 8</b></div><div><small>Уровни</small><b>'+totalLevel()+'</b></div><div><small>Всего заработано</small><b>'+fmt(S.total)+' ₽</b></div></div></div><div class="section-head"><h2>Твоя империя</h2><small>Прибыль каждую секунду</small></div>'+defs.filter(d=>S.owned[d.id]).slice(0,3).map(d=>bizCard(d)).join('')+'<button class="btn block" data-action="tab" data-tab="business">Открыть каталог бизнесов →</button><div class="section-head"><h2>Ежедневный бонус</h2><small>Заходи каждый день</small></div><div class="card"><div class="row"><div><b style="font-size:13px">🎁 Бонус владельца</b><div class="mut" style="font-size:10px;margin-top:4px">Награда за ежедневный вход</div></div><button class="btn primary" data-action="daily" '+(S.daily===new Date().toDateString()?'disabled':'')+'>'+(S.daily===new Date().toDateString()?'Получено':'Забрать +'+fmt(500+xpLevel()*250)+' ₽')+'</button></div></div>'}
+function bizCard(d){const n=S.owned[d.id]||0,l=S.levels[d.id]||1,inc=n*l*d.base*multiplier();const cost=bizCost(d),uc=upCost(d);return '<div class="card"><div class="card-top"><div class="biz-icon">'+d.icon+'</div><div class="biz-title"><b>'+d.name+'</b><small>'+d.kind+' · Уровень '+l+'</small></div><div class="income"><b>+'+fmt(inc)+' ₽</b><small>в секунду</small></div></div><div class="progress"><i style="width:'+Math.min(100,l*10)+'%"></i></div><div class="biz-meta"><span>В собственности: '+n+'</span><span>Базовый доход: '+fmt(d.base)+' ₽</span></div><div class="actions"><button class="btn" data-action="upgrade" data-id="'+d.id+'">Улучшить · '+fmt(uc)+' ₽</button><button class="btn primary" data-action="buy" data-id="'+d.id+'">Ещё · '+fmt(cost)+' ₽</button></div></div>'}
+function renderBusiness(){return '<div class="section-head" style="margin-top:2px"><h2>Каталог предприятий</h2><small>'+ownedCount()+' из 8 открыто</small></div><div class="notice">💡 Покупай новые предприятия, улучшай их и собирай доход. Следующий бизнес становится доступен по мере роста капитала.</div>'+defs.map(d=>{const n=S.owned[d.id]||0,locked=S.cash<d.cost&&!n;return '<div class="card"><div class="card-top"><div class="biz-icon">'+d.icon+'</div><div class="biz-title"><b>'+d.name+'</b><small>'+d.kind+'</small></div><div class="income"><b>'+(n?'+'+fmt(n*(S.levels[d.id]||1)*d.base*multiplier()):'+'+fmt(d.base)+' ₽')+'</b><small>'+(n?'доход / сек':'база / сек')+'</small></div></div><p style="font-size:10px;color:#91a1bb;line-height:1.4;margin:10px 0">'+d.desc+'</p><div class="biz-meta"><span>'+(n?'В собственности: '+n+' · ур. '+(S.levels[d.id]||1):'Новое предприятие')+'</span><span>'+(n?'Цена расширения':'Стартовая цена')+': '+fmt(n?bizCost(d):d.cost)+' ₽</span></div><button class="btn '+(n?'':'primary')+' block" style="margin-top:10px" data-action="buy" data-id="'+d.id+'" '+(locked?'disabled':'')+'>'+(n?'Купить ещё · ':'Открыть бизнес · ')+fmt(bizCost(d))+' ₽</button></div>'}).join('')}
+function renderTeam(){const hires=[{name:'Стажёр',role:'Помогает с рутиной',cost:2500,icon:'🧑‍💼',effect:'+3.5% к доходу',owned:S.staff},{name:'Маркетолог',role:'Привлекает новых клиентов',cost:18000,icon:'📣',effect:'+12% к доходу',owned:S.marketing},{name:'Управляющий',role:'Следит за всеми филиалами',cost:75000,icon:'🤵',effect:'+18% к доходу',owned:S.manager?1:0,id:'manager'}];return '<div class="section-head" style="margin-top:2px"><h2>Команда мечты</h2><small>Множитель ×'+multiplier().toFixed(2)+'</small></div><div class="card hero-card"><div class="card-top"><div style="font-size:34px">👥</div><div class="biz-title"><b style="font-size:16px">Люди — главный актив</b><p>Нанимай специалистов, чтобы ускорить рост компании.</p></div></div><div class="kpi"><div><small>Сотрудники</small><b>'+S.staff+'</b></div><div><small>Маркетинг</small><b>'+S.marketing+' ур.</b></div><div><small>Управление</small><b>'+(S.manager?'Есть':'Нет')+'</b></div></div></div>'+hires.map((h,i)=>'<div class="card"><div class="card-top"><div class="biz-icon">'+h.icon+'</div><div class="biz-title"><b>'+h.name+'</b><small>'+h.role+'</small></div><div class="income"><b style="color:var(--gold)">'+h.effect+'</b><small>'+(h.owned?'Нанят':'Доступен')+'</small></div></div><div class="actions"><button class="btn '+(h.owned?'':'primary')+'" data-action="hire" data-id="'+(h.id||i)+'" '+(h.owned?'disabled':'')+'>'+(h.owned?'Уже в команде':'Нанять · '+fmt(h.cost)+' ₽')+'</button></div></div>').join('')+'<div class="notice">Совет: сначала найми стажёров, затем инвестируй в маркетинг. Управляющий особенно выгоден при нескольких предприятиях.</div>'}
+const questDefs=[{id:'buy',title:'Первый шаг',desc:'Купи 2 предприятия',icon:'🏪',goal:2,reward:1500,progress:()=>ownedCount()},{id:'upgrade',title:'Рост компании',desc:'Улучши бизнес 3 раза',icon:'🛠️',goal:3,reward:3500,progress:()=>S.tasks.upgrade||0},{id:'earn',title:'Большая выручка',desc:'Заработай 10 000 ₽ суммарно',icon:'💵',goal:10000,reward:5000,progress:()=>S.tasks.earn||0},{id:'team',title:'Сильная команда',desc:'Найми 3 сотрудников',icon:'👔',goal:3,reward:6500,progress:()=>S.staff+S.marketing+(S.manager?1:0)}];
+function renderTasks(){return '<div class="section-head" style="margin-top:2px"><h2>Цели предпринимателя</h2><small>Выполняй и получай награды</small></div><div class="notice">🎯 Выполняй цели, чтобы получить дополнительный капитал для расширения империи.</div>'+questDefs.map(q=>{const p=Math.min(q.goal,q.progress()),done=p>=q.goal,claimed=!!S.claimed[q.id];return '<div class="card task"><div class="task-ico">'+q.icon+'</div><div class="task-body"><b>'+q.title+'</b><small>'+q.desc+'</small><div class="progress" style="margin:8px 0 3px"><i style="width:'+(p/q.goal*100)+'%"></i></div><small>'+fmt(p)+' / '+fmt(q.goal)+'</small></div><div style="text-align:right"><div class="reward">+'+fmt(q.reward)+' ₽</div><button class="btn '+(done&&!claimed?'primary':'')+'" style="margin-top:7px;padding:8px 10px" data-action="quest" data-id="'+q.id+'" '+(!done||claimed?'disabled':'')+'>'+(claimed?'Получено':done?'Забрать':'В процессе')+'</button></div></div>'}).join('')+'<div class="section-head"><h2>Твои достижения</h2></div><div class="card"><div class="statline"><span>Общий капитал заработка</span><b>'+fmt(S.total)+' ₽</b></div><div class="statline"><span>Всего предприятий</span><b>'+ownedCount()+'</b></div><div class="statline"><span>Уровень предпринимателя</span><b>'+xpLevel()+'</b></div><div class="statline"><span>Статус</span><b>'+levelName()+'</b></div></div>'}
+function render(){const tab=S.tab||'empire';$('#level').textContent='УР. '+xpLevel();document.querySelectorAll('footer button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));let html=tab==='business'?renderBusiness():tab==='team'?renderTeam():tab==='tasks'?renderTasks():renderEmpire();$('#main').innerHTML=html;$('#main').scrollTop=0}
+function act(a,id){switch(a){
+case'tab':S.tab=id;break;
+case'buy':{const d=defs.find(x=>x.id===id);if(!d)return;const cost=bizCost(d);if(!pay(cost))break;S.owned[id]=(S.owned[id]||0)+1;S.levels[id]=S.levels[id]||1;S.tasks.buy=(S.tasks.buy||0)+1;toast('Новое предприятие в твоей империи!');break}
+case'upgrade':{const d=defs.find(x=>x.id===id);if(!d||!S.owned[id])return;const cost=upCost(d);if(!pay(cost))break;S.levels[id]=(S.levels[id]||1)+1;S.tasks.upgrade=(S.tasks.upgrade||0)+1;toast('Бизнес улучшен! Доход вырос');break}
+case'hire':{if(id==='manager'){if(S.manager)return;if(!pay(75000))break;S.manager=true}else if(id==='1'){if(!pay(18000))break;S.marketing++}else{if(!pay(2500))break;S.staff++}toast('Новый специалист в команде!');break}
+case'daily':{const day=new Date().toDateString();if(S.daily===day)return;const n=500+xpLevel()*250;gain(n);S.daily=day;toast('Ежедневный бонус: +'+fmt(n)+' ₽');break}
+case'quest':{const q=questDefs.find(x=>x.id===id);if(!q||S.claimed[id]||q.progress()<q.goal)return;S.claimed[id]=true;gain(q.reward);toast('Награда получена: +'+fmt(q.reward)+' ₽');break}
+}save();render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action],[data-tab]');if(!b||b.disabled)return;const a=b.dataset.action||'tab',id=b.dataset.id||b.dataset.tab;try{act(a,id);try{tg?.HapticFeedback?.impactOccurred('light')}catch(x){}}catch(err){console.error(err);toast('Не удалось выполнить действие')}});
+let lastPaint=0;function tick(){const now=Date.now(),dt=Math.max(0,Math.min(5, (now-(S._tick||now))/1000));S._tick=now;if(dt>0){const n=rate()*dt;gain(n);S.cash=Math.max(0,S.cash);if(now-lastPaint>1000){const cash=$('.moneybox strong.gold'),inc=$('.moneybox strong.green');if(cash)cash.textContent=fmt(S.cash)+' ₽';if(inc)inc.textContent='+'+fmt(rate())+' ₽';lastPaint=now}if(now%5000<1000)save()}}
+S._tick=Date.now();setInterval(tick,500);setInterval(save,10000);
+if(away>5){setTimeout(()=>toast('Пока тебя не было, бизнес заработал +'+fmt(away)+' ₽'),500)}
+render();save();
+})();
+</script>
+</body></html>
