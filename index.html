@@ -731,12 +731,20 @@ function motoSVG(c,o,rider,noShadow){
   :eng==='v'?`<g transform="rotate(8 152 118)"><rect x="138" y="100" width="30" height="34" rx="4" fill="#555c68"/><path d="M134 106h38M134 112h38M134 118h38M134 124h38" stroke="#aab1bd" stroke-width="2.4"/></g><ellipse cx="142" cy="142" rx="24" ry="18" fill="#3b414c" stroke="${K}" stroke-width="2"/><circle cx="139" cy="143" r="11" fill="${CH}"/>`
   :`<path d="M76 ${ry}L136 148" stroke="#3b414c" stroke-width="20" stroke-linecap="round"/><circle cx="${rx}" cy="${ry}" r="8" fill="#555c68"/>`;
  const man=rider?`<g class="rider">${riderSVG(basePose(BIKE[c.id]),p)}</g>`:'';
+ const chain=eng==='s'?'':P_(`M${rx+12} ${ry+4}L${rx+52} ${ry-4}L${fx-58} ${fy+8}`,'','#9da5af',2.2)+P_(`M${rx+12} ${ry+8}L${rx+52} ${ry}L${fx-58} ${fy+12}`,'','#242a33',1.2);
+ const brakes=[ [rx,ry,rr],[fx,fy,fr] ].map(([cx,cy,r])=>`<circle cx="${cx}" cy="${cy}" r="${r*.55}" fill="none" stroke="#aeb6c1" stroke-width="2.4" opacity=".82"/><circle cx="${cx}" cy="${cy}" r="${r*.42}" fill="none" stroke="#59616d" stroke-width="1.2" stroke-dasharray="2 3"/><path d="M${cx+r*.38} ${cy-r*.32}l${r*.2} ${-r*.16}l${r*.12} ${r*.22}Z" fill="#d2a84f" stroke="#303640" stroke-width="1"/>`).join('');
+ const mechanical=brakes+chain+
+  P_(`M${rx+10} ${ry+7}Q${rx+72} ${ry+30} ${bx+14} ${by+12}L${fx-16} ${fy+4}`,'','#252c36',7)+
+  P_(`M${rx+18} ${ry+5}L${bx+6} ${by+8}L${fx-18} ${fy+2}`,'','url(#chr)',2.4)+
+  P_(`M${sx+4} ${sy+18}L${sx+24} ${sy+42}`,'','#080a0e',7)+
+  P_(`M${sx+4} ${sy+18}L${sx+24} ${sy+42}`,'','url(#chr)',2)+
+  P_(`M${bx-8} ${by+16}h24`,'','#080a0e',5);
  return `<svg class="veh" viewBox="0 -12 300 208">${noShadow?'':shadowSVG(150,180,(fx-rx+fr+rr)/2,[[rx,rr*.9],[fx,fr*.9]])}
  ${o.neon?`<ellipse cx="150" cy="180" rx="100" ry="8" fill="${o.neon}" opacity=".45"/>`:''}
  ${wheel(rx,ry,rr,knob?.72:.7,st,knob)}${wheel(fx,fy,fr,knob?.74:.7,st,knob)}
  ${eng!=='s'?P_(`M${rx} ${ry}L128 134`,'','#7d8592',9)+P_(`M${rx+22} ${ry-10}L112 ${sy+14}`,'','#e4a11b',8)+P_(`M112 ${sy+14}L182 ${sy+6}L176 150H126L112 ${sy+14}`,'',c.id==='ktm'?p:'#2b2f3a',7):''}
  ${P_(`M${fx} ${fy}L${bx+2} ${by+6}`,'',fork,8)}
- ${engine}${body(p)}
+ ${mechanical}${engine}${body(p)}
  <g opacity=".3">${P_(`M${sx-12} ${sy+3}H${sx+40}`,'','#fff',3)}</g>
  ${P_(`M${bx+4} ${by+12}L${bx} ${by}h-12`,'',K,6)}<circle cx="${fx}" cy="${fy}" r="5" fill="${CH}"/>
  ${man}</svg>`}
@@ -1349,6 +1357,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=41"></script>
+<script src="mp.js?v=42"></script>
 </body>
 </html>
