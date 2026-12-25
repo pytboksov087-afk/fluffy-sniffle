@@ -672,7 +672,7 @@ function wheel(x,y,r,k,st,knob){
  <circle cx="${x}" cy="${y}" r="${R*.58}" fill="none" stroke="#aeb5c0" stroke-opacity=".48" stroke-width="${Math.max(1,R*.035)}"/><circle cx="${x-R*.55}" cy="${y}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><circle cx="${x+R*.55}" cy="${y}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><circle cx="${x}" cy="${y-R*.55}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><circle cx="${x}" cy="${y+R*.55}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><g class="wh"><circle cx="${x}" cy="${y}" r="${R*.95}" fill="none" stroke="${col}" stroke-width="${Math.max(2,R*.11)}"/>${inner}<circle cx="${x}" cy="${y}" r="${R*.18}" fill="${CH}"/></g>`}
 
 function carSVG(c,o,police){
- const s=SHAPE[c.id]||SHAPE.v1,[L,ro,wb,R,rk,rim,prof,glass,doors,head,tail]=s;
+ const s=SHAPE[c.id]||SHAPE.v1,[L,ro,wb,R,rk,rim,prof,glass,doors,head,tail]=s,hdata=head.split(','),tdata=tail.split(',');
  const sc=330/L,ox=35,base=158,xs=x=>ox+x*sc,ys=h=>base-h*sc*.78;
  const paint=o.paint||c.col,paint2=shade(paint,1.3),paint3=shade(paint,.62),tint=['url(#nq-new-'+c.id+'-glass)','#53677d','#27364a','#101722'][Math.max(0,Math.min(3,o.tint||0))];
  const profile=vehicleProfile(c.id).map(p=>[xs(p[0]),ys(p[1]),(p[2]||4)*sc]),bodyPath=rp(profile)+'Z';
@@ -682,14 +682,14 @@ function carSVG(c,o,police){
   const count=[6,10,7,5,8,14][st]||6;
   for(let i=0;i<count;i++){const t=i*Math.PI*2/count+(o.spin||0);spokes+='<path d="M'+(cx+Math.cos(t)*rr*.18)+' '+(wheelY+Math.sin(t)*rr*.18)+'L'+(cx+Math.cos(t)*rr*.9)+' '+(wheelY+Math.sin(t)*rr*.9)+'" stroke="'+col+'" stroke-width="'+Math.max(1.2,rr*.11)+'" stroke-linecap="round"/>'}
   return '<g><circle cx="'+cx+'" cy="'+wheelY+'" r="'+wheelR+'" fill="#07090d" stroke="#333a45" stroke-width="2.2"/><circle cx="'+cx+'" cy="'+wheelY+'" r="'+(wheelR*.82)+'" fill="#151a22" stroke="#59616d" stroke-width="1.2"/><circle cx="'+cx+'" cy="'+wheelY+'" r="'+rr+'" fill="#202630" stroke="'+col+'" stroke-width="2.2"/>'+spokes+'<circle cx="'+cx+'" cy="'+wheelY+'" r="'+(rr*.23)+'" fill="#c6ced8" stroke="#20252d" stroke-width="2"/></g>'};
- const headType=head[0],headY=ys(+head[1]),headX=xs(L-(+head[2]));
+ const headType=hdata[0],headY=ys(+hdata[1]),headX=xs(L-(+hdata[2]));
  let lamp='<rect x="'+(headX-9)+'" y="'+(headY-5)+'" width="18" height="10" rx="3" fill="#f5f4e9" stroke="#9eacbd" stroke-width="2"/>';
  if(headType==='o')lamp='<circle cx="'+headX+'" cy="'+headY+'" r="6.8" fill="#f8f4dc" stroke="#aab5c2" stroke-width="2"/>';
  if(headType==='d')lamp='<path d="M'+(headX-8)+' '+(headY-5)+'l14 -3 3 12 -16 2Z" fill="#f5f4e9" stroke="#aeb8c6" stroke-width="2"/>';
  if(headType==='l')lamp='<path d="M'+(headX-12)+' '+(headY-5)+'l22 -4 -3 12 -21 3Z" fill="#f5f4e9" stroke="#9eacbd" stroke-width="2"/>';
- const tailType=tail[0],tailY=ys(+tail[1]);
+ const tailType=tdata[0],tailY=ys(+tdata[1]);
  const rearLamp=tailType==='o'?'<circle cx="'+xs(8)+'" cy="'+tailY+'" r="5" fill="#ff344d"/>':'<path d="M'+xs(4)+' '+(tailY-7)+'l'+(tailType==='l'?22:10)+' -2 0 15 -'+(tailType==='l'?22:10)+' 2Z" fill="#f02a43" stroke="#76101d" stroke-width="1.5"/>';
- const doorLines=doors.split(',').map(Number).map(d=>'<path d="M'+xs(d)+' '+ys(+head[1]-4)+'L'+xs(d)+' '+(ys(+head[1]-4)+30)+'L'+xs(d-3)+' '+ys(40)+'" stroke="#10151c" stroke-opacity=".72" stroke-width="1.3" fill="none"/>').join('');
+ const doorLines=doors.split(',').map(Number).map(d=>'<path d="M'+xs(d)+' '+ys(+hdata[1]-4)+'L'+xs(d)+' '+(ys(+head[1]-4)+30)+'L'+xs(d-3)+' '+ys(40)+'" stroke="#10151c" stroke-opacity=".72" stroke-width="1.3" fill="none"/>').join('');
  const wide=['v1','m412','v6','v7','volga','w124','e30'].includes(c.id);
  let grille='<path d="M'+xs(L-4)+' '+ys(56)+'L'+xs(L-1)+' '+ys(56)+'L'+xs(L-1)+' '+ys(78)+'L'+xs(L-4)+' '+ys(78)+'Z" fill="#10141a" stroke="#7b8490" stroke-width="1.2"/>';
  for(let i=0;i<(wide?5:2);i++)grille+='<path d="M'+xs(L-3)+' '+ys(59+i*4)+'h'+(3*sc)+'" stroke="#c3cad4" stroke-width="1"/>';
