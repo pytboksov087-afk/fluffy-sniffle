@@ -662,6 +662,14 @@ function carSVG(c,o,police){
  body+='Z';
  const G=glass.split('|').map(pts),all=G.flat(),belt=Math.min(...all.map(p=>p[1])),gMax=Math.max(...all.map(p=>p[0])),gMin=Math.min(...all.map(p=>p[0]));
  const top=Math.max(...P.map(p=>p[1]));
+ const paintId='nq-paint-'+c.id,clipId='nq-body-'+c.id;
+ const bodyDefs='<defs><linearGradient id="'+paintId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+shade(paint,1.52)+'"/><stop offset=".16" stop-color="'+shade(paint,1.24)+'"/><stop offset=".42" stop-color="'+paint+'"/><stop offset=".76" stop-color="'+shade(paint,.82)+'"/><stop offset="1" stop-color="'+shade(paint,.52)+'"/></linearGradient><clipPath id="'+clipId+'"><path d="'+body+'"/></clipPath></defs>';
+ const roofLine=P.filter(p=>p[1]>=belt-2).map(p=>[X(p[0]),Y(p[1])]);
+ const roofHighlight=roofLine.length>2?'<path d="'+roofLine.map((p,i)=>(i?'L':'M')+p[0]+' '+(p[1]-1.4)).join(' ')+'" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width="2.1" stroke-linecap="round"/>':'';
+ const sideReflections='<g clip-path="url(#'+clipId+')"><path d="M'+X(8)+' '+Y(sill+28)+'Q'+X(L*.48)+' '+Y(sill+18)+' '+X(L-8)+' '+Y(sill+27)+'" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="9"/><path d="M'+X(8)+' '+Y(sill+5)+'H'+X(L-8)+'" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="5"/><path d="M'+X(12)+' '+Y(top-5)+'Q'+X(L*.55)+' '+Y(top+10)+' '+X(L-18)+' '+Y(belt+4)+'" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2"/></g>';
+ const mirrorX=X(Math.min(L-70,gMax+8)),mirrorY=Y(belt-9);
+ const mirror='<path d="M'+(mirrorX-3)+' '+(mirrorY+5)+'l-8 9" stroke="#15191f" stroke-width="4" stroke-linecap="round"/><path d="M'+(mirrorX-13)+' '+(mirrorY-1)+'q9-7 18 0l-2 8q-8 4-16-1Z" fill="'+shade(paint,.72)+'" stroke="#090b10" stroke-width="1.5"/><path d="M'+(mirrorX-10)+' '+mirrorY+'h10" stroke="#d8e6f4" stroke-opacity=".65" stroke-width="1.2"/>';
+ const sideMarker='<rect x="'+X(L-26)+'" y="'+Y(sill+35)+'" width="5" height="2.6" rx="1.2" fill="#ffcf73" opacity=".9"/>';
  const win=G.map(g=>{const q=g.map(p=>[X(p[0]),Y(p[1]),4]);return `<path d="${rp([...q,q[0]])}Z" fill="${o.tint>=3?'#10151d':o.tint===2?'#202b3c':o.tint===1?'#526174':'url(#gl)'}" fill-opacity="${o.tint?'.94':'1'}" stroke="${has('c')?CH:'#07090d'}" stroke-width="2.6"/>`}).join('');
  const ds=doors.split(',').map(Number);
  const seams=ds.map(x=>`M${X(x)} ${Y(belt-1)}L${X(x)} ${Y(sill+8)}`).join('');
@@ -696,17 +704,24 @@ function carSVG(c,o,police){
  const arch=w=>`<path d="M${X(w-a)} ${Y(R-4)}V${Y(R)}A${a*k} ${a*k} 0 0 1 ${X(w+a)} ${Y(R)}V${Y(R-4)}" fill="none" stroke="#0d0f14" stroke-width="${has('a')?7:2.4}"/>`;
  const lx=X((gMin+gMax)/2);
  const vt=Math.min(0,Y(Math.max(top,wing+24))-12);
- return `<svg class="veh" viewBox="0 ${vt} 400 ${146-vt}">${shadowSVG(200,131,L*k/2,[[X(rw),R*k*1.1],[X(fw),R*k*1.1]])}
+ return `<svg class="veh" viewBox="0 ${vt} 400 ${146-vt}">${bodyDefs}${shadowSVG(200,131,L*k/2,[[X(rw),R*k*1.1],[X(fw),R*k*1.1]])}
  ${o.neon?`<ellipse cx="200" cy="130" rx="${L*k/2.2}" ry="9" fill="${o.neon}" opacity=".45"/>`:''}${o.lower>=4?`<g class="lower-sparks"><path d="M${X(rw+14)} ${136+Math.min(drop,4)}l8 3-5 4 11 4M${X(rw+20)} ${142+Math.min(drop,4)}l8 6M${X(rw+10)} ${145+Math.min(drop,4)}l-2 6"/></g>`:''}
  <circle cx="${X(rw)}" cy="${YW(R)}" r="${a*k}" fill="#030304"/><circle cx="${X(fw)}" cy="${YW(R)}" r="${a*k}" fill="#030304"/>
- <path d="${body}" fill="${paint}"/><path d="${body}" fill="url(#sh)" stroke="#000" stroke-opacity=".7" stroke-width="1.2"/>
+ <path d="${body}" fill="url(#${paintId})" stroke="#080a0e" stroke-opacity=".82" stroke-width="1.7"/>
+ ${sideReflections}${roofHighlight}${mirror}${sideMarker}
  ${win}<path d="${seams}" stroke="#000" stroke-opacity=".55" stroke-width="1.3" fill="none"/>${two}${creases}${handles}
  ${P_(`M${X(gMax-18)} ${Y(belt+1)}q3 ${-13*k} 17 ${-9*k}l1 ${11*k}z`,paint,'#000',1)}
  ${bumpers}${o.kit==='lip'?P_(`M${X(0)} ${Y(sill+8)}L${X(34)} ${Y(sill+12)}L${X(70)} ${Y(sill+6)}Z`,'#151820',CH,2):''}${o.kit==='wide'?P_(`M${X(rw-a-12)} ${Y(R+5)}L${X(rw-a-22)} ${Y(R-4)}M${X(fw+a+12)} ${Y(R+5)}L${X(fw+a+22)} ${Y(R-4)}`,'',CH,5):''}${HL}${TL}${x}
  ${police?`<rect x="${lx-18}" y="${Y(top)-8}" width="18" height="8" fill="#f23"/><rect x="${lx}" y="${Y(top)-8}" width="18" height="8" fill="#36f"/>`+P_(`M${X(rw+a)} ${Y(55)}H${X(fw-a)}`,'','#fff',8):''}
  ${arch(rw)}${arch(fw)}${wheel(X(rw),YW(R),R*k,rk,o.rim??rim)}${wheel(X(fw),YW(R),R*k,rk,o.rim??rim)}${o.motoKit?`<path d="M${bx-12} ${by-18}Q${bx+4} ${by-54} ${bx+34} ${by-48}L${bx+20} ${by-12}Z" fill="#273342" fill-opacity=".72" stroke="${CH}" stroke-width="2"/><path d="M${fx+8} ${fy-4}L${fx+30} ${fy+2}" stroke="#c6ccd6" stroke-width="5"/>`:''}</svg>`}
 
-BIKE.mt07=BIKE.regul; BIKE.panigale=BIKE.ktm; BIKE.s1000rr=BIKE.wr;
+// Отдельная геометрия для дорожных моделей — не переиспользуем кроссовые формы.
+BIKE.mt07=[66,236,35,38,1,0,110,84,188,48,140,144,'h','#b9c3cf',p=>
+P_('M22 84Q48 72 84 80L112 96L88 102L38 96Z',p,'#111820',2)+P_('M74 82Q94 72 126 76L156 86L146 96L96 96Z','#151a22','#68717e',2)+P_('M132 86Q152 68 180 72L204 94L184 112L158 108L144 126Z',p,'#111820',2)+P_('M146 82L176 76L196 94L166 96Z',shade(p,1.28),'#111820',1)+P_('M88 98L140 98L128 132L104 128Z','#343a43','#0b0d12',2)+P_('M112 108L130 108L124 128L108 126Z','#aab2bd','#20252d',2)+P_('M184 70Q204 58 224 72L220 94L202 100L188 88Z','#171c25','#05070a',2)+P_('M202 72L218 76L216 88L200 88Z','#f4f7ff','#65717f',2)+P_('M188 134Q214 116 252 132','',p,8)+P_('M110 144L54 102','',CH,13)+P_('M76 104L54 102','',K,12)+P_('M148 110L176 114L168 126','',CH,5)];
+BIKE.panigale=[64,238,36,40,1,0,108,80,188,42,138,142,'v','#d7dce4',p=>
+P_('M18 72Q48 64 84 76L112 90L82 96L24 84Z',p,'#101218',2)+P_('M70 76L96 68L158 72L164 84L96 88Z','#11151c','#747b86',2)+P_('M132 76Q150 48 180 54L222 86L204 112L174 104L150 124L136 94Z',p,'#090b10',2)+P_('M146 72L190 66L216 86L178 88L154 100Z',shade(p,1.35),'#11151c',1)+P_('M148 86L196 88L178 102L154 100Z','#f2f3f5','#111',1)+P_('M92 90L142 88L128 124L104 116Z',p,'#101218',2)+P_('M186 54L212 48L232 68L220 86L198 78Z',p,'#090b10',2)+P_('M210 58L226 66L216 76L204 70Z','#eaf4ff','#111',2)+P_('M202 94L268 80L262 88L214 104Z',p,'#111',1)+P_('M160 136Q188 110 154 108L108 102','',CH,8)+P_('M108 102L42 82','',K,14)+P_('M54 84L42 82','',CH,11)];
+BIKE.s1000rr=[64,238,36,40,1,0,108,80,188,42,138,142,'v','#d8dce2',p=>
+P_('M18 72Q48 64 84 76L112 90L82 96L24 84Z',p,'#101218',2)+P_('M70 76L96 68L158 72L164 84L96 88Z','#11151c','#747b86',2)+P_('M132 76Q150 50 180 56L222 88L204 112L174 104L150 124L136 94Z',p,'#090b10',2)+P_('M146 72L190 66L216 88L178 90L154 100Z',shade(p,1.3),'#11151c',1)+P_('M146 86L174 86L166 102L148 98Z','#eaf4ff','#111',2)+P_('M180 86L204 88L192 102L176 100Z','#f4f6fa','#111',2)+P_('M92 90L142 88L128 124L104 116Z',p,'#101218',2)+P_('M188 54L216 50L232 72L218 88L198 78Z',p,'#090b10',2)+P_('M204 58L220 66L212 78L198 70Z','#fff','#111',2)+P_('M202 94L268 80L262 88L214 104Z',p,'#111',1)+P_('M160 136Q188 110 154 108L108 102','',CH,8)+P_('M108 102L42 82','',K,14)+P_('M54 84L42 82','',CH,11)];
 
 // Мототехника; rider=true рисует пилота, noShadow отключает тень (для станта)
 function motoSVG(c,o,rider,noShadow){
@@ -1308,6 +1323,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=39"></script>
+<script src="mp.js?v=40"></script>
 </body>
 </html>
