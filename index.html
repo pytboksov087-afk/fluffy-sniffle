@@ -734,6 +734,30 @@ function motoSVG(c,o,rider,noShadow){
  else fairing='<path d="M'+(sx-16)+' '+(sy+6)+'L'+(sx+14)+' '+(sy-20)+'L'+(bx+24)+' '+(by-24)+'L'+(fx-12)+' '+(fy-37)+'L'+(fx+4)+' '+(fy-20)+'L'+(fx-6)+' '+(fy-1)+'L'+(bx+8)+' '+(by+10)+'L'+(sx+20)+' '+(sy+16)+'Z" fill="'+p+'" stroke="#0a0d13" stroke-width="2.3"/>';
  const tank=scooter?'':'<path d="M'+(sx+5)+' '+(sy-2)+'Q'+(sx+25)+' '+(sy-32)+' '+(bx+24)+' '+(by-22)+'L'+(bx+36)+' '+(by-2)+'L'+(bx+12)+' '+(by+10)+'L'+(sx+14)+' '+(sy+12)+'Z" fill="'+shade(p,1.15)+'" stroke="#0a0d13" stroke-width="2"/>';
  const head=scooter?'<path d="M'+(fx-20)+' '+(fy-58)+'q18 -17 34 0l-4 18h-26Z" fill="#f6f1d8" stroke="#131923" stroke-width="2"/>':sport?'<path d="M'+(fx-24)+' '+(fy-48)+'l18 -9 10 13 -25 8Z" fill="#f5f4e9" stroke="#111923" stroke-width="2"/><path d="M'+(fx-5)+' '+(fy-46)+'l17 -7 5 13 -22 8Z" fill="#e8eff7" stroke="#111923" stroke-width="2"/>':'<path d="M'+(fx-17)+' '+(fy-40)+'q16 -12 30 0l-3 17h-25Z" fill="#f7f3df" stroke="#111923" stroke-width="2"/>';
+ const headlightUpgrade=c.id==='vespa'?'<circle cx="'+fx+'" cy="'+(fy-43)+'" r="13" fill="#f8f1d8" stroke="#161c25" stroke-width="3"/>':
+ c.id==='mt07'?'<path d="M'+(fx-22)+' '+(fy-40)+'L'+(fx-5)+' '+(fy-55)+'L'+(fx+18)+' '+(fy-42)+'L'+(fx+12)+' '+(fy-22)+'L'+(fx-20)+' '+(fy-22)+'Z" fill="#dce7f1" stroke="#111923" stroke-width="2"/><path d="M'+(fx-17)+' '+(fy-35)+'h11m7 0h10" stroke="#202a36" stroke-width="4"/>':
+ c.id==='alpha50'||c.id==='alpha110'?'<circle cx="'+fx+'" cy="'+(fy-34)+'" r="10" fill="#f8f1d8" stroke="#161c25" stroke-width="2.5"/>':
+ c.id==='panigale'?'<path d="M'+(fx-27)+' '+(fy-46)+'l19 -12 11 15 -26 9Z" fill="#f5f4e9" stroke="#111923" stroke-width="2"/><path d="M'+(fx-3)+' '+(fy-43)+'l20 -8 4 15 -24 7Z" fill="#e8eff7" stroke="#111923" stroke-width="2"/>':
+ c.id==='s1000rr'?'<path d="M'+(fx-26)+' '+(fy-45)+'l18 -8 8 15 -25 9Z" fill="#f5f4e9" stroke="#111923" stroke-width="2"/><path d="M'+(fx-1)+' '+(fy-43)+'l18 -10 6 16 -22 8Z" fill="#e8eff7" stroke="#111923" stroke-width="2"/>':'';
+ const signature={
+ alpha50:'<path d="M'+(sx-4)+' '+(sy+4)+'h28" stroke="#e7edf4" stroke-width="3"/>',
+ alpha110:'<path d="M'+(sx+2)+' '+(sy+1)+'l25 -7" stroke="#fff" stroke-width="2"/>',
+ alpha125:'<path d="M'+(bx+6)+' '+(by-20)+'l22 -7" stroke="#e7edf4" stroke-width="3"/>',
+ dio:'<path d="M'+(rx+18)+' '+(ry-27)+'Q'+(sx+5)+' '+(sy-34)+' '+(fx-10)+' '+(fy-42)+'" stroke="#f2f5f9" stroke-width="3" fill="none"/>',
+ jog:'<path d="M'+(rx+12)+' '+(ry-24)+'l42 9" stroke="#fff" stroke-width="2.5"/>',
+ vespa:'<path d="M'+(rx+12)+' '+(ry-20)+'Q'+(sx+12)+' '+(sy-24)+' '+(fx-18)+' '+(fy-18)+'" stroke="#d7e0e9" stroke-width="3" fill="none"/>',
+ kayo:'<path d="M'+(sx+5)+' '+(sy-16)+'l34 -7" stroke="#fff" stroke-width="3"/>',
+ bse:'<path d="M'+(sx+6)+' '+(sy-15)+'l32 -5" stroke="#fff" stroke-width="3"/>',
+ moto250:'<path d="M'+(sx+4)+' '+(sy-16)+'l37 -10" stroke="#fff" stroke-width="3"/>',
+ ycf:'<path d="M'+(sx+8)+' '+(sy-16)+'l30 -8" stroke="#fff" stroke-width="3"/>',
+ regul:'<path d="M'+(sx+7)+' '+(sy-18)+'l35 -8" stroke="#fff" stroke-width="3"/>',
+ ktm:'<path d="M'+(sx+5)+' '+(sy-15)+'l34 -10" stroke="#fff" stroke-width="3"/>',
+ wr:'<path d="M'+(sx+5)+' '+(sy-15)+'l32 -8" stroke="#e9f1ff" stroke-width="3"/>',
+ husq:'<path d="M'+(sx+5)+' '+(sy-15)+'l32 -8" stroke="#e9f1ff" stroke-width="3"/>',
+ mt07:'<path d="M'+(sx+6)+' '+(sy-18)+'l29 -8" stroke="#eaf2f8" stroke-width="3"/>',
+ panigale:'<path d="M'+(sx+4)+' '+(sy-18)+'L'+(bx+28)+' '+(by-31)+'" stroke="#fff" stroke-width="3"/>',
+ s1000rr:'<path d="M'+(sx+4)+' '+(sy-18)+'L'+(bx+26)+' '+(by-29)+'" stroke="#fff" stroke-width="3"/>'
+ }[c.id]||'';
  const exhaust='<path d="M'+(bx+8)+' '+(by+21)+'L'+(bx+48)+' '+(by+28)+'L'+(bx+56)+' '+(by+22)+'L'+(bx+18)+' '+(by+13)+'" fill="#7d8794" stroke="#151a22" stroke-width="3"/>';
  const riderArt=rider?'<g class="rider">'+riderSVG(basePose(B),p)+'</g>':'';
  return '<svg class="veh nq-bike-art" viewBox="0 -12 300 208" role="img" aria-label="'+c.n+'"><defs><linearGradient id="bike-'+c.id+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+shade(p,1.45)+'"/><stop offset=".5" stop-color="'+p+'"/><stop offset="1" stop-color="'+shade(p,.58)+'"/></linearGradient></defs>'+
@@ -741,7 +765,7 @@ function motoSVG(c,o,rider,noShadow){
  wheel(rx,ry,rr)+wheel(fx,fy,fr)+swing+frame+(scooter?'':engine)+seat+tank+fairing+
  '<path d="M'+(sx+8)+' '+(sy+4)+'L'+(sx+22)+' '+(sy-12)+'L'+(bx+18)+' '+(by-14)+'" stroke="#0d1118" stroke-width="3" fill="none"/>'+
  '<path d="M'+(fx-8)+' '+(fy-4)+'L'+(fx-22)+' '+(fy-60)+'M'+(fx+2)+' '+(fy-4)+'L'+(fx-8)+' '+(fy-60)+'" stroke="'+fork+'" stroke-width="5" fill="none"/>'+
- '<path d="M'+(fx-24)+' '+(fy-60)+'L'+(fx+8)+' '+(fy-64)+'L'+(fx+15)+' '+(fy-58)+'" stroke="#141a23" stroke-width="5" fill="none"/>'+head+exhaust+
+ '<path d="M'+(fx-24)+' '+(fy-60)+'L'+(fx+8)+' '+(fy-64)+'L'+(fx+15)+' '+(fy-58)+'" stroke="#141a23" stroke-width="5" fill="none"/>'+head+headlightUpgrade+signature+exhaust+
  '<path d="M'+(rx+10)+' '+(ry-5)+'L'+(sx-32)+' '+(sy+6)+'" stroke="#d8dee8" stroke-width="2" fill="none"/>'+
  '<path d="M'+(sx-22)+' '+(sy+15)+'L'+(sx-4)+' '+(sy+19)+'L'+(sx+10)+' '+(sy+15)+'" stroke="#bbc4d0" stroke-width="2" fill="none"/>'+
  (o.motoKit?'<path d="M'+(fx-22)+' '+(fy-65)+'Q'+(fx-5)+' '+(fy-94)+' '+(fx+18)+' '+(fy-62)+'L'+(fx+9)+' '+(fy-50)+'Z" fill="#5b6d82" fill-opacity=".72" stroke="#c4cfdd" stroke-width="1.5"/>':'')+riderArt+'</svg>';
