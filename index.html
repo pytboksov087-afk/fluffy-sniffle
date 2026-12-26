@@ -345,6 +345,7 @@ input[type=text]{background:#090b14;border-color:#45435c}
 @keyframes nqSparks{0%,78%{opacity:0;transform:translate(0,0) scale(.55)}82%{opacity:1;transform:translate(2px,0) scale(1)}90%{opacity:.8;transform:translate(13px,5px) scale(.8)}100%{opacity:0;transform:translate(22px,9px) scale(.3)}}
 .lower-sparks{opacity:0;transform-box:fill-box;transform-origin:center;animation:nqSparks 2s linear infinite;pointer-events:none}
 .lower-sparks path{stroke:#ffb52e;stroke-width:2.6;stroke-linecap:round;fill:none;filter:drop-shadow(0 0 3px #ff6a1a)}
+.garage-stage.drag-live .vaz-wheel{animation:vazWheelSpin .42s linear infinite;transform-origin:center}@keyframes vazWheelSpin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -781,7 +782,7 @@ function render(){
  $('main').innerHTML=h;tick();if(page==='race'&&tab==='chase')drawChase()}
 const hero=()=>{const c=car(S.cur),o=skin(S.cur),s=stats();return `<section class="garage-hero">
  <div class="garage-head"><div><div class="garage-kicker">NIGHT QUARTER · STREET CULTURE</div><div class="garage-name">${c.n}</div><div class="garage-meta">${cls(c)} · ${c.moto?'МОТОТЕХНИКА':'ТВОЙ АВТОМОБИЛЬ'}</div></div><span class="tag">ГАРАЖ</span></div>
- <div class="garage-stage ${c.moto?'is-moto':''}"><div class="garage-floor"></div>${vSVG(c,o,false)}</div>
+ <div class="garage-stage ${c.moto?'is-moto':''} ${page==='race'&&tab==='drag'&&S.cur==='v1'?'drag-live':''}"><div class="garage-floor"></div>${vSVG(c,o,false)}</div>
  <div class="garage-stats"><span>⚡ ${s.hp} л.с.</span><span>🏁 ${s.v} км/ч</span><span>🏆 ${S.cups} кубков</span></div>
  <div class="garage-selected">ВЫБРАНО В ГАРАЖЕ <b>${c.n}</b></div></section>`};
 const fuelCard=()=>`<div class="card row"><b>⛽ Топливо ${S.fuel} / 12</b><button class="btn" data-a="fuel" ${S.fuel>=12?'disabled':''}>Полный бак $200</button></div>`;
@@ -1376,6 +1377,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=53"></script>
+<script src="mp.js?v=54"></script>
 </body>
 </html>
