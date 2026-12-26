@@ -1,1 +1,3 @@
-# fluffy-sniffle
+# Ночной квартал
+
+Новая самостоятельная реализация Telegram Mini App.
