@@ -628,6 +628,8 @@ function wheel(x,y,r,k,st,knob){
  <circle cx="${x}" cy="${y}" r="${R*.58}" fill="none" stroke="#aeb5c0" stroke-opacity=".48" stroke-width="${Math.max(1,R*.035)}"/><circle cx="${x-R*.55}" cy="${y}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><circle cx="${x+R*.55}" cy="${y}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><circle cx="${x}" cy="${y-R*.55}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><circle cx="${x}" cy="${y+R*.55}" r="${Math.max(1,R*.055)}" fill="#cbd1da" stroke="#252932" stroke-width=".7"/><g class="wh"><circle cx="${x}" cy="${y}" r="${R*.95}" fill="none" stroke="${col}" stroke-width="${Math.max(2,R*.11)}"/>${inner}<circle cx="${x}" cy="${y}" r="${R*.18}" fill="${CH}"/></g>`}
 
 function carSVG(c,o,police){
+ if(c.id==='v1')return `<svg class="veh" viewBox="0 0 380 179" role="img" aria-label="ВАЗ-2101 Копейка"><image href="assets/vaz2101.webp" x="0" y="0" width="380" height="179" preserveAspectRatio="xMidYMid meet"/></svg>`;
+
  if(c.id==='banana'){
   const tint=o.tint||0;
   const glass=tint>=3?'#101722':tint===2?'#25364a':tint===1?'#60758a':'url(#gl)';
@@ -1374,6 +1376,6 @@ render();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mp.js?v=51"></script>
+<script src="mp.js?v=52"></script>
 </body>
 </html>
